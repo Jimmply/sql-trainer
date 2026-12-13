@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL trainer</title>
+<meta name="claude:search" content="A mobile-first SQL learning app in the style of Sololearn or Mimo, built for phones. Learners follow four metro-style lines of short lessons from joins and window functions to query plans and interview analytics, writing real SQL that runs and is auto-graded in the browser. Includes XP, streaks, a timed interview mode, a playground and a schema browser.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SQL Trainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<meta name="theme-color" content="#0a5cff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--bg2:light-dark(#f3f5f8,#161b22);--card:light-dark(#ffffff,#1b2129);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6472,#9aa4b2);--line:light-dark(#e3e7ec,#2a313b);
+--blue:#0a5cff;--red:#e6261f;--green:#00a05a;--amber:#ffb400;--ok:light-dark(#00804a,#3fd18a);--bad:light-dark(#c4201a,#ff6b63);
+--code-bg:light-dark(#f6f8fb,#0b0e13);--kw:light-dark(#0a4ad6,#7aa7ff);--fn:light-dark(#9a3fbf,#d89cff);--str:light-dark(#b25a00,#ffb86b);--num:light-dark(#00804a,#5fe0a0);--com:light-dark(#8a93a0,#6b7480);
+--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.9em;background:var(--bg2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.45;margin:10px 0}
+h1,h2,h3{line-height:1.08;margin:0}
+#app{max-width:720px;margin:0 auto;min-height:100dvh;padding-bottom:calc(84px + var(--bot))}
+.view{padding:calc(14px + var(--top)) 16px 24px}
+/* tab bar */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--bot)}
+#tabs .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:720px}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 7px;font-size:12px;font-weight:600;color:var(--mute);min-height:56px}
+#tabs button svg{width:24px;height:24px}
+#tabs button[aria-current=page]{color:var(--blue)}
+body.focus #tabs{display:none}body.focus #app{padding-bottom:var(--bot)}
+/* hero */
+.hero{margin:-14px -16px 0;padding:calc(22px + var(--top)) 18px 22px;background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(32px,9vw,46px);font-weight:800;letter-spacing:-.02em}
+.hero p{margin:6px 0 0;opacity:.92;max-width:34ch}
+.hero .map{margin:18px 0 4px;display:grid;gap:9px}
+.mline{display:flex;align-items:center;gap:0;position:relative;height:18px}
+.mline::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:6px;transform:translateY(-50%);border-radius:4px;background:var(--c)}
+.mline i{position:relative;flex:1;display:flex;justify-content:center}
+.mline i b{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--c)}
+.mline i.d b{background:var(--c);border-color:#fff}
+.mline span{position:relative;font-size:12px;font-weight:700;background:var(--c);color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;flex:none;width:76px;text-align:center}
+.hero .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.goal{height:8px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}.goal i{display:block;height:100%;background:var(--amber);border-radius:5px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:800;font-size:17px;background:var(--blue);color:#fff;width:100%}
+.hero .cta{background:#fff;color:var(--blue);margin-top:16px}
+.cta.ghost{background:var(--bg2);color:var(--ink)}
+.cta:disabled{opacity:.5}
+/* track list */
+.track{margin-top:26px}
+.track h2{font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px}
+.track h2 .dot{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:14px}
+.track .sub{color:var(--mute);margin:4px 0 8px 38px;font-size:14px}
+.stations{position:relative;margin-left:8px}
+.stations::before{content:"";position:absolute;left:5px;top:22px;bottom:22px;width:8px;border-radius:4px;background:var(--c)}
+.st{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 4px 10px 0;min-height:58px}
+.st .s{flex:none;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--c);position:relative;z-index:1}
+.st.done .s{background:var(--c);border-color:var(--bg);box-shadow:0 0 0 3px var(--c)}
+.st.next .s{width:24px;height:24px;margin-left:-3px;margin-right:-3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
+.st .t{flex:1;font-weight:700;font-size:16.5px;line-height:1.25}
+.st .t small{display:block;font-weight:500;color:var(--mute);font-size:13.5px;margin-top:2px}
+.st .n{flex:none;font-size:13px;font-weight:700;color:var(--mute);background:var(--bg2);border-radius:999px;padding:3px 9px}
+.st.done .n{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
+/* lesson */
+.lbar{position:sticky;top:0;z-index:10;background:var(--bg);margin:calc(-14px - var(--top)) -16px 12px;padding:calc(8px + var(--top)) 12px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:24px;height:24px}
+.iconbtn:active{background:var(--bg2)}
+.segs{flex:1;display:flex;gap:4px}
+.segs i{flex:1;height:8px;border-radius:5px;background:var(--line)}
+.segs i.on{background:var(--c)}.segs i.cur{background:color-mix(in srgb,var(--c) 45%,var(--line))}
+.xpbadge{font-weight:800;font-size:14px;color:var(--mute);flex:none}
+.kicker{font-size:13px;font-weight:700;color:var(--c);margin-bottom:4px}
+.lesson h1{font-size:clamp(28px,7.5vw,38px);font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+.theory{font-size:16.5px}
+.theory p,.theory ul,.theory ol{margin:10px 0}.theory li{margin:4px 0}
+.tip{border-left:4px solid var(--c);background:var(--bg2);padding:10px 12px;border-radius:0 10px 10px 0;font-size:15px}
+.prompt{background:var(--bg2);border-radius:16px;padding:14px 16px;font-size:16.5px;margin-bottom:12px}
+.prompt pre{background:var(--card)}
+.label{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 6px;display:flex;justify-content:space-between;align-items:center}
+/* editor */
+.ed{position:relative;border:2px solid var(--line);border-radius:14px;background:var(--code-bg);overflow:hidden}
+.ed:focus-within{border-color:var(--blue)}
+.ed pre,.ed textarea{margin:0;border:0;border-radius:0;padding:12px 14px;font:15px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2;background:transparent;min-height:120px}
+.ed pre{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--ink)}
+.ed textarea{-webkit-appearance:none;appearance:none;position:relative;display:block;width:100%;resize:none;color:transparent;caret-color:var(--ink);outline:none;font-size:16px;line-height:1.5;overflow:hidden}
+.ed pre{font-size:16px}
+.ed textarea::selection{background:color-mix(in srgb,var(--blue) 30%,transparent);color:transparent}
+.tk-k{color:var(--kw);font-weight:600}.tk-f{color:var(--fn)}.tk-s{color:var(--str)}.tk-n{color:var(--num)}.tk-c{color:var(--com);font-style:italic}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:38px;padding:0 12px;border-radius:10px;background:var(--bg2);font:600 14px "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line)}
+.chips button.tb{color:var(--green)}
+.chips button:active{background:var(--line)}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions .cta{flex:1}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--bg2);font-weight:700;font-size:14px}
+.mini button:active{background:var(--line)}
+/* feedback & results */
+.fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:600}
+.fb.ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--bad)}
+.fb.info{background:var(--bg2);color:var(--ink);font-weight:500}
+.fb b{display:block;font-size:18px;font-weight:800}
+.res{margin-top:10px}
+.res .meta{font-size:13px;color:var(--mute);margin:6px 0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font:13.5px/1.35 "JetBrains Mono",ui-monospace,monospace;width:max-content;min-width:100%}
+th,td{padding:7px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--bg2);font-weight:700;z-index:1}
+td.nul{color:var(--mute);font-style:italic}td.num{text-align:right}
+tr:last-child td{border-bottom:0}
+.sol{margin-top:10px}
+.hintbox{margin-top:10px;background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:12px;padding:10px 12px;font-size:15px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.open{display:block}
+.sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 16px calc(20px + var(--bot));max-width:720px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 8px}
+.sheet h3{font-size:22px;font-weight:800;margin:6px 0 4px}
+.tcard{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.tcard>button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:12px 14px;min-height:52px;text-align:left}
+.tcard>button b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+.tcard>button span{color:var(--mute);font-size:13px}
+.tcard .body{padding:0 14px 12px;display:none}
+.tcard.open .body{display:block}
+.cols{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
+.cols code{font-size:12.5px}
+.cols code em{color:var(--mute);font-style:normal}
+.note{color:var(--mute);font-size:14px;margin:0 0 8px}
+/* misc pages */
+.page h1{font-size:clamp(30px,8vw,40px);font-weight:800;margin:6px 0 4px}
+.page .lead{color:var(--mute);margin:0 0 16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:var(--card)}
+.card h3{font-size:19px;font-weight:800;margin-bottom:4px}
+.card p{margin:4px 0 12px;color:var(--mute)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.big div{background:var(--bg2);border-radius:14px;padding:12px}
+.big b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.big span{font-size:13px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:10px 0;font-weight:600;font-size:14px}
+.bar .tr{height:12px;border-radius:6px;background:var(--bg2);overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--c);border-radius:6px}
+.bar span:last-child{text-align:right;color:var(--mute)}
+.seg{display:flex;background:var(--bg2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.list button{display:flex;width:100%;text-align:left;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);min-height:56px}
+.list button .d{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.list button span{flex:1;font-weight:600}
+.list button small{color:var(--mute)}
+.timer{font:800 18px "JetBrains Mono",ui-monospace,monospace;flex:none}
+.loading{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + var(--bot));z-index:30;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;white-space:nowrap}
+.loading[hidden]{display:none}
+.confirm{display:none;gap:8px;margin-top:10px}.confirm.show{display:flex}
+.danger{background:var(--red)!important;color:#fff!important}
+.c-blue{--c:var(--blue)}.c-red{--c:var(--red)}.c-green{--c:var(--green)}.c-amber{--c:var(--amber)}
+@media(prefers-reduced-motion:no-preference){.fb{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}}
+@media(min-width:700px){.view{padding-left:24px;padding-right:24px}.hero{margin-left:-24px;margin-right:-24px;padding-left:26px;padding-right:26px;border-radius:0 0 24px 24px}.lbar{margin-left:-24px;margin-right:-24px}}
+.tbbtn{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--blue);min-height:40px;padding:0 6px;border-radius:10px}
+.tbbtn svg{width:20px;height:20px}
+.c-amber .dot,.mline.c-amber span{color:#111}
+.c-amber .kicker{color:light-dark(#8a6100,#ffb400)}
+</style>
+</head>
+<body>
+<main id="app"><div class="view"><section class="hero"><h1>SQL Trainer</h1><p>Loading lessons…</p></section></div></main>
+<nav id="tabs" aria-label="Sections"><div class="in"></div></nav>
+<div class="sheet" id="sheet" role="dialog" aria-label="Tables"><div class="scrim"></div><div class="panel"></div></div>
+<div class="loading" id="loading">Loading SQL engine…</div>
+<script>// Deterministic sample database for the SQL trainer.
+function buildDataSQL() {
+  let s = 20261213;
+  const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const q = (v) => v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
+  const pad = (n) => String(n).padStart(2, '0');
+  const d0 = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+  const fmt = (dt) => dt.getUTCFullYear() + '-' + pad(dt.getUTCMonth() + 1) + '-' + pad(dt.getUTCDate());
+  const fmtTs = (dt) => fmt(dt) + ' ' + pad(dt.getUTCHours()) + ':' + pad(dt.getUTCMinutes()) + ':' + pad(dt.getUTCSeconds());
+  const addDays = (dt, n) => new Date(dt.getTime() + n * 86400000);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const out = [];
+  const ins = (table, rows) => { for (let i = 0; i < rows.length; i += 200) out.push('INSERT INTO ' + table + ' VALUES ' + rows.slice(i, i + 200).map(r => '(' + r.map(q).join(',') + ')').join(',') + ';'); };
+
+  out.push(`
+CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, country TEXT, segment TEXT, signup_date TEXT, referred_by INTEGER REFERENCES customers(customer_id));
+CREATE TABLE products (product_id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, discontinued INTEGER);
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(customer_id), order_date TEXT, status TEXT, channel TEXT);
+CREATE TABLE order_items (order_id INTEGER REFERENCES orders(order_id), product_id INTEGER REFERENCES products(product_id), qty INTEGER, unit_price REAL, PRIMARY KEY (order_id, product_id));
+CREATE TABLE departments (dept_id INTEGER PRIMARY KEY, name TEXT, location TEXT, budget REAL);
+CREATE TABLE employees (emp_id INTEGER PRIMARY KEY, name TEXT, dept_id INTEGER REFERENCES departments(dept_id), manager_id INTEGER REFERENCES employees(emp_id), title TEXT, salary INTEGER, hire_date TEXT);
+CREATE TABLE app_users (user_id INTEGER PRIMARY KEY, signup_date TEXT, platform TEXT, country TEXT);
+CREATE TABLE events (event_id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES app_users(user_id), ts TEXT, event_type TEXT);
+CREATE TABLE logins (user_id INTEGER REFERENCES app_users(user_id), login_date TEXT, PRIMARY KEY (user_id, login_date));
+CREATE TABLE welds (weld_id INTEGER PRIMARY KEY, machine TEXT, operator TEXT, ts TEXT, power_w REAL, speed_mm_s REAL, depth_mm REAL, result TEXT);
+CREATE TABLE truck_faults (fault_id INTEGER PRIMARY KEY, truck_id INTEGER, ts TEXT, code TEXT, severity TEXT);
+`);
+
+  // customers
+  const first = ['Ava', 'Liam', 'Mia', 'Noah', 'Zoe', 'Ethan', 'Lena', 'Omar', 'Iris', 'Kai', 'Nina', 'Leo', 'Sara', 'Ivan', 'Maya', 'Raj', 'Elena', 'Tom', 'Yuki', 'Diego'];
+  const last = ['Park', 'Novak', 'Garcia', 'Chen', 'Smith', 'Petrov', 'Kim', 'Haddad', 'Rossi', 'Lopez', 'Singh', 'Brown', 'Ito', 'Weber', 'Silva'];
+  const cities = [['Los Angeles', 'USA'], ['San Diego', 'USA'], ['Austin', 'USA'], ['Seattle', 'USA'], ['Chicago', 'USA'], ['New York', 'USA'], ['Toronto', 'Canada'], ['Vancouver', 'Canada'], ['Berlin', 'Germany'], ['Munich', 'Germany'], ['London', 'UK'], ['Mexico City', 'Mexico']];
+  const domains = ['gmail.com', 'outlook.com', 'yahoo.com', 'proton.me', 'icloud.com'];
+  const customers = [];
+  const usedNames = new Set();
+  for (let id = 1; id <= 60; id++) {
+    let name; do { name = pick(first) + ' ' + pick(last); } while (usedNames.has(name)); usedNames.add(name);
+    const [city, country] = pick(cities);
+    const email = rnd() < 0.15 ? null : name.toLowerCase().replace(' ', '.') + '@' + pick(domains);
+    const seg = rnd() < 0.6 ? 'consumer' : rnd() < 0.7 ? 'smb' : 'enterprise';
+    const signup = fmt(addDays(d0(2023, 1, 1), ri(0, 820)));
+    const ref = id > 5 && rnd() < 0.3 ? ri(1, id - 1) : null;
+    customers.push([id, name, email, city, country, seg, signup, ref]);
+  }
+  ins('customers', customers);
+
+  const products = [
+    [1, 'Aero 14 Laptop', 'laptops', 1299, 0], [2, 'Aero 16 Laptop', 'laptops', 1699, 0], [3, 'Volt 13 Laptop', 'laptops', 899, 0], [4, 'Volt 15 Laptop', 'laptops', 1049, 1],
+    [5, 'Pulse Earbuds', 'audio', 129, 0], [6, 'Pulse Pro Earbuds', 'audio', 219, 0], [7, 'Studio Headphones', 'audio', 349, 0], [8, 'Mini Speaker', 'audio', 59, 0],
+    [9, 'USB-C Hub', 'accessories', 49, 0], [10, 'Laptop Stand', 'accessories', 39, 0], [11, 'Mech Keyboard', 'accessories', 119, 0], [12, 'Wireless Mouse', 'accessories', 45, 0], [13, 'Travel Sleeve', 'accessories', 29, 1],
+    [14, 'View 24 Monitor', 'monitors', 229, 0], [15, 'View 27 Monitor', 'monitors', 399, 0], [16, 'View 32 4K Monitor', 'monitors', 749, 0],
+    [17, 'Office Suite', 'software', 99, 0], [18, 'Photo Editor', 'software', 79, 0], [19, 'Cloud Backup 1y', 'software', 59, 0], [20, 'VPN 1y', 'software', 49, 0]];
+  ins('products', products);
+
+  // orders: skip some customers so they never order
+  const noOrder = new Set([7, 19, 23, 34, 41, 52, 58, 60]);
+  const buyers = customers.filter(c => !noOrder.has(c[0]));
+  const weights = buyers.map(() => 0.3 + rnd() * 2);
+  const wsum = weights.reduce((a, b) => a + b, 0);
+  const pickBuyer = () => { let x = rnd() * wsum; for (let i = 0; i < buyers.length; i++) { x -= weights[i]; if (x <= 0) return buyers[i]; } return buyers[buyers.length - 1]; };
+  const orders = [], items = [];
+  const dates = [];
+  for (let i = 0; i < 420; i++) dates.push(ri(0, 730));
+  dates.sort((a, b) => a - b);
+  let oid = 1;
+  for (const dd of dates) {
+    const od = addDays(d0(2024, 1, 1), dd);
+    let c = pickBuyer(), tries = 0;
+    while (c[6] > fmt(od) && tries++ < 50) c = pickBuyer();
+    if (c[6] > fmt(od)) c = buyers.find(b => b[6] <= fmt(od)) || c;
+    const r = rnd();
+    const status = r < 0.74 ? 'delivered' : r < 0.84 ? 'shipped' : r < 0.94 ? 'cancelled' : 'returned';
+    const ch = rnd() < 0.5 ? 'web' : rnd() < 0.6 ? 'app' : 'store';
+    orders.push([oid, c[0], fmt(od), status, ch]);
+    const n = ri(1, 4); const seen = new Set();
+    for (let k = 0; k < n; k++) {
+      const p = rnd() < 0.25 ? pick(products.slice(0, 4)) : pick(products);
+      if (seen.has(p[0])) continue; seen.add(p[0]);
+      const disc = rnd() < 0.2 ? 0.9 : 1;
+      items.push([oid, p[0], rnd() < 0.7 ? 1 : ri(2, 3), r2(p[3] * disc)]);
+    }
+    oid++;
+  }
+  ins('orders', orders.sort((a, b) => a[0] - b[0]));
+  ins('order_items', items);
+
+  ins('departments', [[1, 'Engineering', 'Los Angeles', 1200000], [2, 'Sales', 'New York', 800000], [3, 'Operations', 'Austin', 500000], [4, 'Finance', 'New York', 300000], [5, 'Legal', 'Chicago', 200000], [6, 'Research', 'Seattle', 400000]]);
+  ins('employees', [
+    [1, 'Grace Hopper', null, null, 'CEO', 310000, '2015-03-01'],
+    [2, 'Alan Turing', 1, 1, 'VP Engineering', 245000, '2016-06-15'],
+    [3, 'Ada Lovelace', 2, 1, 'VP Sales', 228000, '2016-09-01'],
+    [4, 'Ken Thompson', 3, 1, 'VP Operations', 205000, '2017-02-20'],
+    [5, 'Barbara Liskov', 1, 2, 'Engineering Manager', 192000, '2018-01-10'],
+    [6, 'Dennis Ritchie', 1, 2, 'Engineering Manager', 188000, '2018-04-02'],
+    [7, 'Margaret Hamilton', 1, 5, 'Senior Engineer', 176000, '2019-05-13'],
+    [8, 'Linus Torvalds', 1, 5, 'Engineer', 141000, '2021-08-23'],
+    [9, 'Guido Rossum', 1, 6, 'Senior Engineer', 171000, '2019-11-04'],
+    [10, 'Radia Perlman', 1, 6, 'Engineer', 149500, '2020-02-17'],
+    [11, 'Tim Lee', 1, 6, 'Junior Engineer', 118000, '2023-06-05'],
+    [12, 'Sheryl Ray', 2, 3, 'Sales Manager', 154000, '2018-07-30'],
+    [13, 'Jack Ma', 2, 12, 'Account Executive', 121000, '2020-10-12'],
+    [14, 'Indra Nooyi', 2, 12, 'Account Executive', 127500, '2019-03-18'],
+    [15, 'Reed Hastings', 2, 12, 'Sales Associate', 84000, '2022-01-24'],
+    [16, 'Mary Barra', 3, 4, 'Operations Manager', 139000, '2019-09-09'],
+    [17, 'Henry Ford', 3, 16, 'Logistics Analyst', 92000, '2021-04-19'],
+    [18, 'Kiichiro Toyoda', 3, 16, 'Logistics Analyst', 97500, '2020-12-01'],
+    [19, 'Taiichi Ohno', 3, 16, 'Process Engineer', 108000, '2022-08-15'],
+    [20, 'Warren Buffett', 4, 1, 'CFO', 236000, '2017-05-08'],
+    [21, 'Abby Cohen', 4, 20, 'Financial Analyst', 112000, '2021-02-01'],
+    [22, 'John Bogle', 4, 20, 'Accountant', 88500, '2023-01-09'],
+    [23, 'Marie Curie', 6, 2, 'Research Lead', 183000, '2018-10-22'],
+    [24, 'Rosalind Franklin', 6, 23, 'Research Scientist', 158000, '2021-07-12'],
+    [25, 'Nikola Tesla', null, 4, 'Contractor', 95000, '2024-02-05']]);
+
+  // app users, events, logins
+  const users = [], events = [], logins = [];
+  let eid = 1;
+  for (let u = 1; u <= 150; u++) {
+    const sd = addDays(d0(2025, 1, 1), ri(0, 89));
+    const plat = rnd() < 0.45 ? 'ios' : rnd() < 0.6 ? 'android' : 'web';
+    users.push([u, fmt(sd), plat, pick(['USA', 'USA', 'USA', 'Canada', 'Mexico', 'UK', 'Germany'])]);
+    // sessions
+    const nSess = ri(1, 6);
+    let t = new Date(sd.getTime() + ri(8, 20) * 3600000 + ri(0, 59) * 60000);
+    const intent = rnd();
+    for (let k = 0; k < nSess; k++) {
+      const nv = ri(1, 5);
+      for (let j = 0; j < nv; j++) { events.push([eid++, u, fmtTs(t), 'view_product']); t = new Date(t.getTime() + ri(1, 9) * 60000 + ri(0, 59) * 1000); }
+      if (rnd() < 0.25 + intent * 0.35) {
+        events.push([eid++, u, fmtTs(t), 'add_to_cart']); t = new Date(t.getTime() + ri(1, 6) * 60000);
+        if (rnd() < 0.6) {
+          events.push([eid++, u, fmtTs(t), 'checkout']); t = new Date(t.getTime() + ri(1, 4) * 60000);
+          if (rnd() < 0.7) { events.push([eid++, u, fmtTs(t), 'purchase']); t = new Date(t.getTime() + ri(1, 4) * 60000); }
+        }
+      }
+      t = new Date(t.getTime() + (rnd() < 0.3 ? ri(35, 180) * 60000 : ri(1, 12) * 86400000 + ri(0, 600) * 60000));
+    }
+    let prev = true;
+    for (let day = 0; day < 120; day++) {
+      const dt = addDays(sd, day);
+      if (dt > d0(2025, 6, 30)) break;
+      const p = day === 0 ? 1 : 0.13 * Math.exp(-day / (20 + intent * 40)) + 0.015 + (prev ? 0.55 * intent + 0.1 : 0);
+      prev = rnd() < p;
+      if (prev) logins.push([u, fmt(dt)]);
+    }
+  }
+  ins('app_users', users);
+  events.sort((a, b) => a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[0] - b[0]);
+  ins('events', events.map((e, i) => [i + 1, e[1], e[2], e[3]]));
+  ins('logins', logins);
+
+  // welds
+  const welds = []; let wid = 1;
+  const ops = ['R. Diaz', 'K. Lee', 'M. Novak', 'S. Patel'];
+  ['LW-1', 'LW-2', 'LW-3'].forEach((m, mi) => {
+    let t = new Date(Date.UTC(2025, 2, 3, 6, 0, 0) + mi * 7 * 60000);
+    for (let i = 0; i < 100; i++) {
+      const drift = m === 'LW-3' && i > 55 ? (i - 55) * 4.5 : 0;
+      const power = r2(1500 + gauss() * 35 - drift + (m === 'LW-2' ? 20 : 0));
+      const speed = r2(25 + gauss() * 1.5);
+      const depth = r2(power / speed / 46 + gauss() * 0.05);
+      const fail = depth < 1.2 || rnd() < 0.03;
+      welds.push([0, m, ops[(Math.floor(i / 25) + mi) % 4], fmtTs(t), power, speed, depth, fail ? 'fail' : 'pass']);
+      t = new Date(t.getTime() + ri(12, 30) * 60000);
+    }
+  });
+  welds.sort((a, b) => a[3] < b[3] ? -1 : 1).forEach(w => w[0] = wid++);
+  ins('welds', welds);
+
+  // truck faults with injected duplicates
+  const codes = [['SPN110 coolant temp', 'high'], ['SPN111 coolant level', 'critical'], ['SPN100 oil pressure', 'critical'], ['SPN84 wheel speed', 'low'], ['SPN3226 NOx sensor', 'medium'], ['SPN1569 derate', 'high'], ['SPN171 ambient temp', 'low'], ['SPN4364 DEF quality', 'medium']];
+  const faults = [];
+  for (let i = 0; i < 170; i++) {
+    const [code, sev] = pick(codes);
+    const dt = new Date(Date.UTC(2025, 10, 1) + ri(0, 29) * 86400000 + ri(0, 23) * 3600000 + ri(0, 59) * 60000);
+    faults.push([ri(101, 118), fmtTs(dt), code.split(' ')[0], sev]);
+  }
+  faults.sort((a, b) => a[1] < b[1] ? -1 : 1);
+  const withDup = [];
+  faults.forEach((f, i) => { withDup.push(f); if (i % 13 === 5) withDup.push(f.slice()); if (i % 37 === 3) withDup.push(f.slice()); });
+  ins('truck_faults', withDup.map((f, i) => [i + 1, ...f]));
+  return out.join('\n');
+}
+if (typeof module !== 'undefined') module.exports = { buildDataSQL };
+</script>
+<script>// Course content. Each exercise is graded by comparing the learner's result with the reference solution.
+const TRACKS = [
+  { id: 'core', name: 'Core+', sub: 'Joins, grouping, subqueries, dates', color: 'blue', xp: 10 },
+  { id: 'adv', name: 'Advanced', sub: 'CTEs, recursion, window functions', color: 'red', xp: 15 },
+  { id: 'ana', name: 'Analytics', sub: 'Retention, funnels, sessions, streaks', color: 'green', xp: 20 },
+  { id: 'pro', name: 'Expert', sub: 'Plans, indexes, design, transactions', color: 'amber', xp: 25 }
+];
+
+const LESSONS = [
+// ───────────── CORE+ ─────────────
+{ id: 'refresh', track: 'core', title: 'Warm-up: filter, sort, limit',
+  body: `<p>A query runs in this order: <b>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</b>. Keep this order in mind. It explains most errors.</p>
+<p>Use <code>DISTINCT</code> to remove duplicate rows. Use <code>ORDER BY … LIMIT n</code> for a "top n" list.</p>
+<p class="tip">Interview tip: say the logical order out loud when you explain a query. It shows you know why an alias works in ORDER BY but not in WHERE.</p>`,
+  example: `SELECT name, price
+FROM products
+WHERE category = 'audio'
+ORDER BY price DESC
+LIMIT 3;`,
+  ex: [
+    { p: 'List each distinct customer <b>country</b>, in alphabetical order.', s: `SELECT DISTINCT country FROM customers ORDER BY country;`, ordered: true, h: 'Use SELECT DISTINCT, then ORDER BY.' },
+    { p: 'Show the <b>name</b> and <b>price</b> of the 5 most expensive products that are not discontinued (discontinued = 0). Highest price first.', s: `SELECT name, price FROM products WHERE discontinued = 0 ORDER BY price DESC LIMIT 5;`, ordered: true, h: 'Filter with WHERE, sort DESC, then LIMIT 5.' }
+  ] },
+
+{ id: 'joins', track: 'core', title: 'INNER and LEFT JOIN',
+  body: `<p><b>INNER JOIN</b> keeps only rows that match in both tables. <b>LEFT JOIN</b> keeps every row of the left table. Columns from the right table are NULL when no row matches.</p>
+<p>An <b>anti-join</b> finds rows with no match: do a LEFT JOIN, then keep rows where the right key IS NULL.</p>
+<pre>SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;</pre>
+<p class="tip">Trap: a filter on the right table in WHERE turns a LEFT JOIN into an INNER JOIN. Put that filter in the ON clause instead.</p>`,
+  example: `SELECT o.order_id, c.name, o.order_date
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+ORDER BY o.order_date DESC
+LIMIT 5;`,
+  ex: [
+    { p: 'For every order placed in <b>December 2025</b>, show <b>order_id</b>, the customer <b>name</b> and <b>order_date</b>.', s: `SELECT o.order_id, c.name, o.order_date FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_date BETWEEN '2025-12-01' AND '2025-12-31';`, h: 'JOIN orders to customers on customer_id. Dates are text like 2025-12-15.' },
+    { p: 'Show every customer\'s <b>name</b> and their number of orders as <b>orders</b>. Include customers with zero orders.', s: `SELECT c.name, COUNT(o.order_id) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.name;`, h: 'LEFT JOIN, then COUNT(o.order_id). COUNT(*) would count 1 for customers with no orders.' },
+    { p: 'Find departments that have <b>no employees</b>. Return the department <b>name</b>.', s: `SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.dept_id WHERE e.emp_id IS NULL;`, h: 'Anti-join: LEFT JOIN employees and keep rows where e.emp_id IS NULL.' }
+  ] },
+
+{ id: 'selfjoin', track: 'core', title: 'Self-joins and multi-table joins',
+  body: `<p>A <b>self-join</b> joins a table to itself with two aliases. Use it for hierarchies (employee → manager) and for comparing rows of the same table.</p>
+<pre>SELECT e.name, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.emp_id = e.manager_id;</pre>
+<p>You can chain many joins. Join on keys, one step at a time: orders → order_items → products.</p>
+<p class="tip">Revenue in this database = <code>qty * unit_price</code> from order_items.</p>`,
+  example: `SELECT p.category, SUM(oi.qty) AS units
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY p.category;`,
+  ex: [
+    { p: 'Show each employee <b>name</b> and their manager\'s name as <b>manager</b>. Include the CEO (manager is NULL).', s: `SELECT e.name, m.name AS manager FROM employees e LEFT JOIN employees m ON m.emp_id = e.manager_id;`, h: 'LEFT JOIN employees to itself: m.emp_id = e.manager_id.' },
+    { p: 'For customers who were referred by another customer, show the customer <b>name</b> and the referrer\'s name as <b>referrer</b>.', s: `SELECT c.name, r.name AS referrer FROM customers c JOIN customers r ON r.customer_id = c.referred_by;`, h: 'INNER self-join on referred_by.' },
+    { p: 'Total revenue per product <b>category</b> for <b>delivered</b> orders. Return <b>category</b> and <b>revenue</b> rounded to 2 decimals.', s: `SELECT p.category, ROUND(SUM(oi.qty * oi.unit_price), 2) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status = 'delivered' GROUP BY p.category;`, h: 'Join orders → order_items → products, filter status, GROUP BY category.' }
+  ] },
+
+{ id: 'groupby', track: 'core', title: 'GROUP BY, HAVING, conditional aggregation',
+  body: `<p><b>WHERE</b> filters rows before grouping. <b>HAVING</b> filters groups after grouping.</p>
+<p><b>Conditional aggregation</b> counts many things in one pass. It is a top interview pattern:</p>
+<pre>SELECT country,
+  COUNT(*) AS orders,
+  SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
+FROM …</pre>
+<p>SQLite and Postgres also support <code>COUNT(*) FILTER (WHERE status = 'cancelled')</code>.</p>
+<p class="tip">Integer division: in SQLite and Postgres, 3/4 = 0. Multiply by 100.0 first to get a decimal.</p>`,
+  example: `SELECT channel, COUNT(*) AS orders, COUNT(DISTINCT customer_id) AS customers
+FROM orders
+GROUP BY channel;`,
+  ex: [
+    { p: 'Find customers with <b>more than 12 orders</b>. Return <b>customer_id</b> and the order count as <b>orders</b>.', s: `SELECT customer_id, COUNT(*) AS orders FROM orders GROUP BY customer_id HAVING COUNT(*) > 12;`, h: 'GROUP BY customer_id, then HAVING COUNT(*) > 12.' },
+    { p: 'Per customer <b>country</b>: total orders (<b>orders</b>), cancelled orders (<b>cancelled</b>) and the cancel rate in percent (<b>cancel_pct</b>, rounded to 1 decimal).', s: `SELECT c.country, COUNT(*) AS orders, SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled, ROUND(100.0 * SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.country;`, h: 'SUM(CASE WHEN … THEN 1 ELSE 0 END) counts cancelled orders. Use 100.0 to avoid integer division.' },
+    { p: 'Which product categories have an <b>average price above 200</b>? Return <b>category</b> and <b>avg_price</b> rounded to 2 decimals.', s: `SELECT category, ROUND(AVG(price), 2) AS avg_price FROM products GROUP BY category HAVING AVG(price) > 200;`, h: 'HAVING AVG(price) > 200.' }
+  ] },
+
+{ id: 'casenull', track: 'core', title: 'CASE and NULL handling',
+  body: `<p><b>CASE</b> returns a value per row based on conditions. It works in SELECT, WHERE, GROUP BY and ORDER BY.</p>
+<p><b>NULL</b> means "unknown". Any comparison with NULL gives NULL, not true. So <code>manager_id &lt;&gt; 2</code> skips rows where manager_id is NULL.</p>
+<ul><li><code>COALESCE(a, b)</code>: first non-NULL value.</li><li><code>NULLIF(a, b)</code>: NULL if a = b. Use it to avoid division by zero.</li><li><code>COUNT(col)</code> skips NULLs. <code>COUNT(*)</code> counts all rows.</li></ul>`,
+  example: `SELECT name,
+  COALESCE(email, 'no email') AS email
+FROM customers
+LIMIT 8;`,
+  ex: [
+    { p: 'Label products: <b>budget</b> if price &lt; 100, <b>mid</b> if price &lt; 500, else <b>premium</b>. Return <b>band</b> and the number of products as <b>products</b>.', s: `SELECT CASE WHEN price < 100 THEN 'budget' WHEN price < 500 THEN 'mid' ELSE 'premium' END AS band, COUNT(*) AS products FROM products GROUP BY band;`, h: 'CASE is checked top to bottom. GROUP BY the CASE alias.' },
+    { p: 'In one row, return the number of customers <b>with_email</b> and <b>without_email</b>.', s: `SELECT COUNT(email) AS with_email, COUNT(*) - COUNT(email) AS without_email FROM customers;`, h: 'COUNT(email) skips NULLs.' },
+    { p: 'List the <b>name</b> of every employee who does <b>not</b> report to manager 2. Include employees with no manager.', s: `SELECT name FROM employees WHERE manager_id <> 2 OR manager_id IS NULL;`, h: 'manager_id <> 2 is NULL for the CEO. Add OR manager_id IS NULL.' }
+  ] },
+
+{ id: 'subq', track: 'core', title: 'Subqueries: scalar, IN, EXISTS, correlated',
+  body: `<p>A <b>scalar subquery</b> returns one value: <code>WHERE price &gt; (SELECT AVG(price) FROM products)</code>.</p>
+<p><b>EXISTS</b> checks if at least one row matches. It stops at the first match.</p>
+<p>A <b>correlated subquery</b> refers to the outer row. It runs once per outer row (logically).</p>
+<p>A <b>derived table</b> is a subquery in FROM. Use it to aggregate in two steps.</p>
+<p class="tip">Trap: <code>NOT IN (subquery)</code> returns no rows if the subquery has a NULL. Prefer NOT EXISTS.</p>`,
+  example: `SELECT name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);`,
+  ex: [
+    { p: 'Return <b>name</b> and <b>price</b> of products priced above the average price of <b>their own category</b>.', s: `SELECT p.name, p.price FROM products p WHERE p.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p.category);`, h: 'Correlated subquery: WHERE p2.category = p.category.' },
+    { p: 'Return the <b>name</b> of customers who placed at least one order in the <b>store</b> channel. Use EXISTS.', s: `SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.channel = 'store');`, h: 'WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND …).' },
+    { p: 'For each customer who ordered, show their latest order: <b>customer_id</b>, <b>order_id</b>, <b>order_date</b>. (Keep all orders on that latest date.)', s: `SELECT o.customer_id, o.order_id, o.order_date FROM orders o WHERE o.order_date = (SELECT MAX(o2.order_date) FROM orders o2 WHERE o2.customer_id = o.customer_id);`, h: 'Compare order_date to the MAX(order_date) of the same customer.' },
+    { p: 'Average order value per <b>channel</b> for delivered orders. Order value = sum of qty * unit_price for that order. Return <b>channel</b> and <b>avg_value</b> rounded to 2.', s: `SELECT channel, ROUND(AVG(total), 2) AS avg_value FROM (SELECT o.order_id, o.channel, SUM(oi.qty * oi.unit_price) AS total FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status = 'delivered' GROUP BY o.order_id, o.channel) t GROUP BY channel;`, h: 'Step 1: a derived table with one row per order and its total. Step 2: AVG per channel.' }
+  ] },
+
+{ id: 'setops', track: 'core', title: 'Set operations',
+  body: `<p>Set operations combine the results of two queries with the same number of columns.</p>
+<ul><li><b>UNION</b>: rows in either, duplicates removed. <b>UNION ALL</b> keeps duplicates and is faster.</li><li><b>INTERSECT</b>: rows in both.</li><li><b>EXCEPT</b>: rows in the first but not the second (Oracle calls it MINUS).</li></ul>`,
+  example: `SELECT city FROM customers
+UNION
+SELECT location FROM departments;`,
+  ex: [
+    { p: 'Return the <b>customer_id</b> of customers who <b>never ordered</b>. Use EXCEPT.', s: `SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders;`, h: 'All customer ids EXCEPT customer ids found in orders.' },
+    { p: 'Return the <b>customer_id</b> of customers who ordered through <b>both</b> web and app.', s: `SELECT customer_id FROM orders WHERE channel = 'web' INTERSECT SELECT customer_id FROM orders WHERE channel = 'app';`, h: 'INTERSECT two lists of customer ids.' },
+    { p: 'Count the distinct cities where we have customers <b>or</b> department offices. Return one column <b>cities</b>.', s: `SELECT COUNT(*) AS cities FROM (SELECT city FROM customers UNION SELECT location FROM departments);`, h: 'UNION removes duplicates. Wrap it and COUNT(*).' }
+  ] },
+
+{ id: 'dates', track: 'core', title: 'Dates and strings',
+  body: `<p>SQLite stores dates as text like <code>2025-12-31</code>. Key functions:</p>
+<ul><li><code>strftime('%Y-%m', d)</code>: format a date (month bucket).</li><li><code>date(d, '+7 days')</code>, <code>date(d, 'start of month')</code>: date math.</li><li><code>julianday(a) - julianday(b)</code>: days between dates.</li><li><code>substr</code>, <code>instr</code>, <code>||</code> (concatenate), <code>lower</code>, <code>LIKE</code>.</li></ul>
+<p class="tip">Postgres: <code>DATE_TRUNC('month', d)</code>, <code>d + INTERVAL '7 days'</code>, <code>b - a</code> for days, <code>split_part(email, '@', 2)</code>.</p>`,
+  example: `SELECT order_date,
+  strftime('%Y-%m', order_date) AS month,
+  date(order_date, 'start of month') AS month_start,
+  date(order_date, '+30 days') AS due
+FROM orders LIMIT 5;`,
+  ex: [
+    { p: 'Number of orders per month in <b>2025</b>. Return <b>month</b> (like 2025-01) and <b>orders</b>, ordered by month.', s: `SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders FROM orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY month ORDER BY month;`, ordered: true, h: "strftime('%Y-%m', order_date), then GROUP BY." },
+    { p: 'For each customer who ordered: <b>customer_id</b> and whole days from signup to their first order as <b>days_to_first</b>.', s: `SELECT c.customer_id, CAST(julianday(MIN(o.order_date)) - julianday(c.signup_date) AS INTEGER) AS days_to_first FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.signup_date;`, h: 'MIN(order_date) per customer, then julianday difference, CAST AS INTEGER.' },
+    { p: 'Count customers per email <b>domain</b> (the part after @). Skip NULL emails. Return <b>domain</b>, <b>customers</b>.', s: `SELECT substr(email, instr(email, '@') + 1) AS domain, COUNT(*) AS customers FROM customers WHERE email IS NOT NULL GROUP BY domain;`, h: "substr(email, instr(email, '@') + 1)." }
+  ] },
+
+// ───────────── ADVANCED ─────────────
+{ id: 'cte', track: 'adv', title: 'Common table expressions (CTEs)',
+  body: `<p>A <b>CTE</b> names a subquery with <code>WITH</code>. It makes long queries readable, step by step. You can chain many CTEs, and each can use the ones above it.</p>
+<pre>WITH order_totals AS (
+  SELECT order_id, SUM(qty * unit_price) AS total
+  FROM order_items GROUP BY order_id
+)
+SELECT * FROM order_totals WHERE total > 2000;</pre>
+<p class="tip">In interviews, write CTEs for each step. The interviewer can follow your logic, and you can debug each step alone.</p>`,
+  example: `WITH spend AS (
+  SELECT customer_id, SUM(oi.qty * oi.unit_price) AS total
+  FROM orders o JOIN order_items oi USING (order_id)
+  GROUP BY customer_id
+)
+SELECT * FROM spend ORDER BY total DESC LIMIT 5;`,
+  ex: [
+    { p: 'Return <b>order_id</b> and <b>total</b> (rounded to 2) of orders whose total is above the average order total.', s: `WITH t AS (SELECT order_id, SUM(qty * unit_price) AS total FROM order_items GROUP BY order_id) SELECT order_id, ROUND(total, 2) AS total FROM t WHERE total > (SELECT AVG(total) FROM t);`, h: 'CTE of order totals, then compare with (SELECT AVG(total) FROM t).' },
+    { p: 'Classify customers who ordered by total spend on non-cancelled orders: <b>VIP</b> if spend ≥ 20000, else <b>regular</b>. Return <b>tier</b> and <b>customers</b>.', s: `WITH spend AS (SELECT o.customer_id, SUM(oi.qty * oi.unit_price) AS total FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' GROUP BY o.customer_id) SELECT CASE WHEN total >= 20000 THEN 'VIP' ELSE 'regular' END AS tier, COUNT(*) AS customers FROM spend GROUP BY tier;`, h: 'CTE spend per customer, then CASE and GROUP BY tier.' }
+  ] },
+
+{ id: 'recursive', track: 'adv', title: 'Recursive CTEs',
+  body: `<p>A <b>recursive CTE</b> has two parts joined by UNION ALL: an anchor (start rows) and a recursive part that refers to the CTE itself. It stops when the recursive part returns no rows.</p>
+<pre>WITH RECURSIVE days(d) AS (
+  SELECT '2025-01-01'
+  UNION ALL
+  SELECT date(d, '+1 day') FROM days WHERE d &lt; '2025-01-31'
+)
+SELECT d FROM days;</pre>
+<p>Use it for: date series (fill gaps), org charts, bill of materials, graph walks.</p>
+<p class="tip">Postgres has <code>generate_series()</code> for date series. Recursive CTEs work everywhere.</p>`,
+  example: `WITH RECURSIVE chain(emp_id, name, lvl) AS (
+  SELECT emp_id, name, 0 FROM employees WHERE manager_id IS NULL
+  UNION ALL
+  SELECT e.emp_id, e.name, c.lvl + 1
+  FROM employees e JOIN chain c ON e.manager_id = c.emp_id
+)
+SELECT * FROM chain ORDER BY lvl;`,
+  ex: [
+    { p: 'Generate every date of <b>February 2025</b> as one column <b>d</b>.', s: `WITH RECURSIVE days(d) AS (SELECT '2025-02-01' UNION ALL SELECT date(d, '+1 day') FROM days WHERE d < '2025-02-28') SELECT d FROM days;`, h: "Anchor '2025-02-01', step date(d, '+1 day'), stop at '2025-02-28'." },
+    { p: 'Find everyone who reports to <b>Alan Turing (emp_id 2)</b> at any depth. Return <b>emp_id</b>, <b>name</b> and <b>depth</b> (1 = direct report).', s: `WITH RECURSIVE sub(emp_id, name, depth) AS (SELECT emp_id, name, 1 FROM employees WHERE manager_id = 2 UNION ALL SELECT e.emp_id, e.name, s.depth + 1 FROM employees e JOIN sub s ON e.manager_id = s.emp_id) SELECT emp_id, name, depth FROM sub;`, h: 'Anchor: manager_id = 2 with depth 1. Recursive part joins e.manager_id = sub.emp_id.' },
+    { p: 'Orders per day for <b>every day of December 2025</b>, including days with zero orders. Return <b>d</b> and <b>orders</b>, ordered by d.', s: `WITH RECURSIVE days(d) AS (SELECT '2025-12-01' UNION ALL SELECT date(d, '+1 day') FROM days WHERE d < '2025-12-31') SELECT days.d, COUNT(o.order_id) AS orders FROM days LEFT JOIN orders o ON o.order_date = days.d GROUP BY days.d ORDER BY days.d;`, ordered: true, h: 'Build the date series, LEFT JOIN orders, COUNT(o.order_id).' }
+  ] },
+
+{ id: 'rank', track: 'adv', title: 'Window functions: ranking',
+  body: `<p>A <b>window function</b> computes over a set of rows but keeps every row. Syntax: <code>fn() OVER (PARTITION BY … ORDER BY …)</code>.</p>
+<ul><li><code>ROW_NUMBER()</code>: 1, 2, 3, 4 (unique).</li><li><code>RANK()</code>: 1, 2, 2, 4 (gaps after ties).</li><li><code>DENSE_RANK()</code>: 1, 2, 2, 3 (no gaps).</li></ul>
+<p><b>Top N per group</b>: rank in a subquery or CTE, then filter. You cannot use a window function in WHERE, because WHERE runs before SELECT.</p>
+<p>Aggregates also work as windows: <code>AVG(salary) OVER (PARTITION BY dept_id)</code>.</p>`,
+  example: `SELECT name, dept_id, salary,
+  ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn
+FROM employees;`,
+  ex: [
+    { p: 'Rank products by price within each category, highest first, with no gaps after ties. Return <b>category</b>, <b>name</b>, <b>price</b>, <b>price_rank</b>.', s: `SELECT category, name, price, DENSE_RANK() OVER (PARTITION BY category ORDER BY price DESC) AS price_rank FROM products;`, h: 'DENSE_RANK() OVER (PARTITION BY category ORDER BY price DESC).' },
+    { p: 'Top 2 highest-paid employees per department (skip employees with no department). Return <b>dept_id</b>, <b>name</b>, <b>salary</b>.', s: `SELECT dept_id, name, salary FROM (SELECT dept_id, name, salary, ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn FROM employees WHERE dept_id IS NOT NULL) t WHERE rn <= 2;`, h: 'ROW_NUMBER in a subquery, then WHERE rn <= 2 outside.' },
+    { p: 'For each employee with a department: <b>name</b>, <b>salary</b>, the department average as <b>dept_avg</b> (rounded to 2) and <b>diff</b> = salary minus dept_avg (rounded to 2).', s: `SELECT name, salary, ROUND(AVG(salary) OVER (PARTITION BY dept_id), 2) AS dept_avg, ROUND(salary - AVG(salary) OVER (PARTITION BY dept_id), 2) AS diff FROM employees WHERE dept_id IS NOT NULL;`, h: 'AVG(salary) OVER (PARTITION BY dept_id).' }
+  ] },
+
+{ id: 'laglead', track: 'adv', title: 'LAG and LEAD',
+  body: `<p><code>LAG(col, n)</code> reads the value n rows before the current row in the window. <code>LEAD(col, n)</code> reads n rows after. Default n is 1. The first row has no previous row, so LAG gives NULL.</p>
+<pre>SELECT ts, power_w,
+  power_w - LAG(power_w) OVER (ORDER BY ts) AS change
+FROM welds WHERE machine = 'LW-1';</pre>
+<p>Use it for: change vs previous period, time between events, detecting state changes.</p>`,
+  example: `SELECT customer_id, order_date,
+  LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) AS prev_order
+FROM orders
+WHERE customer_id = 30;`,
+  ex: [
+    { p: 'For machine <b>LW-1</b>, show each weld\'s <b>ts</b>, <b>power_w</b> and <b>change</b> vs the previous LW-1 weld (rounded to 2). Order by ts.', s: `SELECT ts, power_w, ROUND(power_w - LAG(power_w) OVER (ORDER BY ts), 2) AS change FROM welds WHERE machine = 'LW-1' ORDER BY ts;`, ordered: true, h: 'LAG(power_w) OVER (ORDER BY ts) after filtering machine.' },
+    { p: 'For every order: <b>customer_id</b>, <b>order_id</b>, <b>order_date</b> and whole days since that customer\'s previous order as <b>days_since_prev</b> (NULL for the first). Break same-date ties by order_id.', s: `SELECT customer_id, order_id, order_date, CAST(julianday(order_date) - julianday(LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id)) AS INTEGER) AS days_since_prev FROM orders;`, h: 'LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id), then julianday difference.' },
+    { p: 'Month-over-month revenue growth in <b>2025</b> (non-cancelled orders). Return <b>month</b>, <b>revenue</b> (2 decimals) and <b>growth_pct</b> (1 decimal, NULL for January). Order by month.', s: `WITH m AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(oi.qty * oi.unit_price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date LIKE '2025%' GROUP BY month) SELECT month, ROUND(revenue, 2) AS revenue, ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1) AS growth_pct FROM m ORDER BY month;`, ordered: true, h: 'CTE monthly revenue, then (rev - LAG(rev)) / LAG(rev) * 100.0.' }
+  ] },
+
+{ id: 'frames', track: 'adv', title: 'Running totals and window frames',
+  body: `<p>With ORDER BY inside OVER, an aggregate becomes cumulative: <code>SUM(x) OVER (ORDER BY d)</code> is a running total.</p>
+<p>A <b>frame</b> sets which rows the window sees:</p>
+<ul><li><code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>: last 3 rows (moving average).</li><li><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>: running total.</li><li><code>RANGE</code> groups peers with equal ORDER BY values. <code>ROWS</code> counts physical rows.</li></ul>
+<p class="tip">Default frame with ORDER BY is RANGE UNBOUNDED PRECEDING. Ties in the ORDER BY then get the same running total. Say ROWS when you mean rows.</p>`,
+  example: `SELECT ts, power_w,
+  ROUND(AVG(power_w) OVER (ORDER BY ts ROWS BETWEEN 4 PRECEDING AND CURRENT ROW), 1) AS ma5
+FROM welds WHERE machine = 'LW-3';`,
+  ex: [
+    { p: 'Daily revenue and running total for <b>December 2025</b> (non-cancelled orders, days with orders only). Return <b>order_date</b>, <b>revenue</b>, <b>running</b> (both 2 decimals), ordered by date.', s: `WITH d AS (SELECT o.order_date, SUM(oi.qty * oi.unit_price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date LIKE '2025-12%' GROUP BY o.order_date) SELECT order_date, ROUND(revenue, 2) AS revenue, ROUND(SUM(revenue) OVER (ORDER BY order_date), 2) AS running FROM d ORDER BY order_date;`, ordered: true, h: 'CTE daily revenue, then SUM(revenue) OVER (ORDER BY order_date).' },
+    { p: '3-weld moving average of power per machine. Return <b>weld_id</b>, <b>machine</b>, <b>ma3</b> (2 decimals) using the current and 2 previous welds of the same machine, by ts.', s: `SELECT weld_id, machine, ROUND(AVG(power_w) OVER (PARTITION BY machine ORDER BY ts ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS ma3 FROM welds;`, h: 'PARTITION BY machine ORDER BY ts ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.' },
+    { p: 'Each product\'s share of its category revenue (all orders). Return <b>name</b>, <b>revenue</b> (2 decimals) and <b>pct_of_category</b> (1 decimal). Skip products with no sales.', s: `WITH r AS (SELECT p.name, p.category, SUM(oi.qty * oi.unit_price) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id GROUP BY p.product_id, p.name, p.category) SELECT name, ROUND(revenue, 2) AS revenue, ROUND(100.0 * revenue / SUM(revenue) OVER (PARTITION BY category), 1) AS pct_of_category FROM r;`, h: 'revenue / SUM(revenue) OVER (PARTITION BY category).' }
+  ] },
+
+{ id: 'ntile', track: 'adv', title: 'NTILE, percent rank and the median',
+  body: `<p><code>NTILE(4) OVER (ORDER BY x)</code> splits rows into 4 buckets of near-equal size (quartiles). <code>PERCENT_RANK()</code> gives 0 to 1.</p>
+<p>SQLite has no MEDIAN or PERCENTILE_CONT. Compute it by hand: number the rows, count them, take the middle row (or average the two middle rows).</p>
+<pre>WITH t AS (
+  SELECT x, ROW_NUMBER() OVER (ORDER BY x) AS rn,
+         COUNT(*) OVER () AS n FROM …)
+SELECT AVG(x) FROM t
+WHERE rn IN ((n + 1) / 2, (n + 2) / 2);</pre>
+<p class="tip">Postgres: <code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x)</code>.</p>`,
+  example: `SELECT name, salary,
+  NTILE(4) OVER (ORDER BY salary) AS quartile,
+  ROUND(PERCENT_RANK() OVER (ORDER BY salary), 2) AS pr
+FROM employees;`,
+  ex: [
+    { p: 'Split customers who ordered into 4 quartiles by total spend (all orders), lowest spend = quartile 1. Order the window by spend, then customer_id. Return <b>customer_id</b>, <b>spend</b> (2 decimals), <b>quartile</b>.', s: `WITH s AS (SELECT o.customer_id, SUM(oi.qty * oi.unit_price) AS spend FROM orders o JOIN order_items oi ON oi.order_id = o.order_id GROUP BY o.customer_id) SELECT customer_id, ROUND(spend, 2) AS spend, NTILE(4) OVER (ORDER BY spend, customer_id) AS quartile FROM s;`, h: 'CTE spend per customer, then NTILE(4) OVER (ORDER BY spend, customer_id).' },
+    { p: 'Find the <b>median order total</b> across all orders, rounded to 2. One column <b>median_total</b>.', s: `WITH t AS (SELECT order_id, SUM(qty * unit_price) AS total FROM order_items GROUP BY order_id), r AS (SELECT total, ROW_NUMBER() OVER (ORDER BY total) AS rn, COUNT(*) OVER () AS n FROM t) SELECT ROUND(AVG(total), 2) AS median_total FROM r WHERE rn IN ((n + 1) / 2, (n + 2) / 2);`, h: 'Totals per order, ROW_NUMBER and COUNT(*) OVER (), then the middle rows.' }
+  ] },
+
+{ id: 'pivot', track: 'adv', title: 'Pivoting rows to columns',
+  body: `<p>To pivot, group by the row label and build one column per value with conditional aggregation:</p>
+<pre>SELECT country,
+  SUM(CASE WHEN channel = 'web' THEN 1 ELSE 0 END) AS web,
+  SUM(CASE WHEN channel = 'app' THEN 1 ELSE 0 END) AS app
+FROM … GROUP BY country;</pre>
+<p>This works in every database. SQL Server and Snowflake also have PIVOT, but the CASE form is what interviewers expect.</p>`,
+  example: `SELECT status,
+  SUM(channel = 'web') AS web,
+  SUM(channel = 'app') AS app,
+  SUM(channel = 'store') AS store
+FROM orders GROUP BY status;`,
+  ex: [
+    { p: 'Orders per customer <b>country</b> with one column per channel: <b>country</b>, <b>web</b>, <b>app</b>, <b>store</b>.', s: `SELECT c.country, SUM(CASE WHEN o.channel = 'web' THEN 1 ELSE 0 END) AS web, SUM(CASE WHEN o.channel = 'app' THEN 1 ELSE 0 END) AS app, SUM(CASE WHEN o.channel = 'store' THEN 1 ELSE 0 END) AS store FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.country;`, h: 'One SUM(CASE …) per channel.' },
+    { p: '2025 revenue (non-cancelled) per product <b>category</b> by quarter: <b>category</b>, <b>q1</b>, <b>q2</b>, <b>q3</b>, <b>q4</b>, each rounded to 2.', s: `SELECT p.category, ROUND(SUM(CASE WHEN substr(o.order_date, 6, 2) BETWEEN '01' AND '03' THEN oi.qty * oi.unit_price ELSE 0 END), 2) AS q1, ROUND(SUM(CASE WHEN substr(o.order_date, 6, 2) BETWEEN '04' AND '06' THEN oi.qty * oi.unit_price ELSE 0 END), 2) AS q2, ROUND(SUM(CASE WHEN substr(o.order_date, 6, 2) BETWEEN '07' AND '09' THEN oi.qty * oi.unit_price ELSE 0 END), 2) AS q3, ROUND(SUM(CASE WHEN substr(o.order_date, 6, 2) BETWEEN '10' AND '12' THEN oi.qty * oi.unit_price ELSE 0 END), 2) AS q4 FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND o.order_date LIKE '2025%' GROUP BY p.category;`, h: "Month is substr(order_date, 6, 2). One SUM(CASE …) per quarter." }
+  ] },
+
+{ id: 'dedup', track: 'adv', title: 'Finding and removing duplicates',
+  body: `<p>Find duplicates: GROUP BY the columns that define "the same", then <code>HAVING COUNT(*) &gt; 1</code>.</p>
+<p>Keep one row per group: number rows with <code>ROW_NUMBER() OVER (PARTITION BY key cols ORDER BY id)</code>. Keep rn = 1. Rows with rn &gt; 1 are the extras.</p>
+<p>The same trick returns the <b>latest row per group</b>: ORDER BY time DESC and keep rn = 1.</p>
+<p class="tip">truck_faults has injected duplicates: the same truck_id, ts and code with different fault_id.</p>`,
+  example: `SELECT truck_id, ts, code, COUNT(*) AS n
+FROM truck_faults
+GROUP BY truck_id, ts, code
+HAVING COUNT(*) > 1;`,
+  ex: [
+    { p: 'How many fault rows are <b>extra copies</b>? (Rows beyond the first per truck_id, ts, code.) One column <b>extra_rows</b>.', s: `SELECT COUNT(*) - COUNT(DISTINCT truck_id || '|' || ts || '|' || code) AS extra_rows FROM truck_faults;`, h: 'Total rows minus distinct groups. Or count rows with ROW_NUMBER > 1.' },
+    { p: 'Return the <b>fault_id</b> of every duplicate row to delete. Keep the lowest fault_id in each group.', s: `SELECT fault_id FROM (SELECT fault_id, ROW_NUMBER() OVER (PARTITION BY truck_id, ts, code ORDER BY fault_id) AS rn FROM truck_faults) t WHERE rn > 1;`, h: 'ROW_NUMBER() OVER (PARTITION BY truck_id, ts, code ORDER BY fault_id), keep rn > 1.' },
+    { p: 'Latest fault per truck: <b>truck_id</b>, <b>ts</b>, <b>code</b>, <b>severity</b>. Break ties by highest fault_id.', s: `SELECT truck_id, ts, code, severity FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY truck_id ORDER BY ts DESC, fault_id DESC) AS rn FROM truck_faults) t WHERE rn = 1;`, h: 'ROW_NUMBER() OVER (PARTITION BY truck_id ORDER BY ts DESC, fault_id DESC) = 1.' }
+  ] },
+
+// ───────────── ANALYTICS ─────────────
+{ id: 'islands', track: 'ana', title: 'Gaps and islands (streaks)',
+  body: `<p>An <b>island</b> is a run of consecutive values. The classic trick: for consecutive dates, <code>date - row_number</code> is constant inside a run.</p>
+<pre>SELECT user_id, login_date,
+  julianday(login_date)
+  - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp
+FROM logins;</pre>
+<p>Then GROUP BY user_id, grp: COUNT(*) is the streak length, MIN/MAX are its start and end.</p>
+<p>For runs of a state (pass/fail), use two ROW_NUMBERs: one over all rows, one over rows with the same state. Their difference is the group key.</p>`,
+  example: `SELECT user_id, login_date,
+  julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp
+FROM logins WHERE user_id = 1;`,
+  ex: [
+    { p: 'For each user, their <b>longest consecutive-day login streak</b>. Return <b>user_id</b>, <b>longest_streak</b>.', s: `WITH g AS (SELECT user_id, julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp FROM logins), s AS (SELECT user_id, grp, COUNT(*) AS len FROM g GROUP BY user_id, grp) SELECT user_id, MAX(len) AS longest_streak FROM s GROUP BY user_id;`, h: 'grp = julianday - ROW_NUMBER. Count per (user, grp), then MAX per user.' },
+    { p: 'List every streak of <b>7 or more</b> days: <b>user_id</b>, <b>start_date</b>, <b>end_date</b>, <b>days</b>.', s: `WITH g AS (SELECT user_id, login_date, julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp FROM logins) SELECT user_id, MIN(login_date) AS start_date, MAX(login_date) AS end_date, COUNT(*) AS days FROM g GROUP BY user_id, grp HAVING COUNT(*) >= 7;`, h: 'Same grp trick, then HAVING COUNT(*) >= 7.' },
+    { p: 'Runs of <b>2 or more consecutive failed welds</b> on the same machine (by ts). Return <b>machine</b>, <b>first_ts</b>, <b>last_ts</b>, <b>fails</b>.', s: `WITH r AS (SELECT machine, ts, result, ROW_NUMBER() OVER (PARTITION BY machine ORDER BY ts) - ROW_NUMBER() OVER (PARTITION BY machine, result ORDER BY ts) AS grp FROM welds) SELECT machine, MIN(ts) AS first_ts, MAX(ts) AS last_ts, COUNT(*) AS fails FROM r WHERE result = 'fail' GROUP BY machine, grp HAVING COUNT(*) >= 2;`, h: 'grp = ROW_NUMBER over machine − ROW_NUMBER over (machine, result). Keep fails, group, HAVING ≥ 2.' }
+  ] },
+
+{ id: 'cohorts', track: 'ana', title: 'Cohorts and retention',
+  body: `<p>A <b>cohort</b> is a group of users who started in the same period. <b>Retention</b> = share of a cohort still active N days or months later.</p>
+<p>Steps: 1) cohort per user (signup month). 2) activity offset (days or months since signup). 3) count distinct active users per cohort and offset. 4) divide by cohort size.</p>
+<pre>month_number =
+ (strftime('%Y', login_date) - strftime('%Y', signup_date)) * 12
+ + strftime('%m', login_date) - strftime('%m', signup_date)</pre>
+<p class="tip">Tables: app_users(user_id, signup_date, platform, country) and logins(user_id, login_date). Every user logs in on the signup day.</p>`,
+  example: `SELECT strftime('%Y-%m', signup_date) AS cohort, COUNT(*) AS users
+FROM app_users GROUP BY cohort;`,
+  ex: [
+    { p: 'Week-1 retention per signup month: share of users who logged in on any day from day 1 to day 7 after signup. Return <b>cohort</b> (YYYY-MM), <b>users</b>, <b>retained</b>, <b>retention_pct</b> (1 decimal).', s: `WITH u AS (SELECT user_id, signup_date, strftime('%Y-%m', signup_date) AS cohort FROM app_users), r AS (SELECT DISTINCT u.user_id FROM u JOIN logins l ON l.user_id = u.user_id WHERE julianday(l.login_date) - julianday(u.signup_date) BETWEEN 1 AND 7) SELECT cohort, COUNT(*) AS users, COUNT(r.user_id) AS retained, ROUND(100.0 * COUNT(r.user_id) / COUNT(*), 1) AS retention_pct FROM u LEFT JOIN r ON r.user_id = u.user_id GROUP BY cohort;`, h: 'Find retained users (logins 1–7 days after signup), LEFT JOIN to all users, aggregate per cohort.' },
+    { p: 'Retention matrix: <b>cohort</b> (signup month), <b>month_number</b> (0 = signup month), <b>active_users</b> (distinct users who logged in). Only month_number 0 to 3.', s: `WITH a AS (SELECT u.user_id, strftime('%Y-%m', u.signup_date) AS cohort, (CAST(strftime('%Y', l.login_date) AS INTEGER) - CAST(strftime('%Y', u.signup_date) AS INTEGER)) * 12 + CAST(strftime('%m', l.login_date) AS INTEGER) - CAST(strftime('%m', u.signup_date) AS INTEGER) AS month_number FROM app_users u JOIN logins l ON l.user_id = u.user_id) SELECT cohort, month_number, COUNT(DISTINCT user_id) AS active_users FROM a WHERE month_number BETWEEN 0 AND 3 GROUP BY cohort, month_number;`, h: 'Compute month_number from year and month parts, then COUNT(DISTINCT user_id) per cohort and month_number.' },
+    { p: 'Day-30 retention by <b>platform</b>: share of users who logged in on any day 28–32 after signup. Return <b>platform</b>, <b>retention_pct</b> (1 decimal).', s: `SELECT u.platform, ROUND(100.0 * COUNT(DISTINCT CASE WHEN julianday(l.login_date) - julianday(u.signup_date) BETWEEN 28 AND 32 THEN u.user_id END) / COUNT(DISTINCT u.user_id), 1) AS retention_pct FROM app_users u LEFT JOIN logins l ON l.user_id = u.user_id GROUP BY u.platform;`, h: 'COUNT(DISTINCT CASE WHEN offset BETWEEN 28 AND 32 THEN user_id END) / COUNT(DISTINCT user_id).' }
+  ] },
+
+{ id: 'funnels', track: 'ana', title: 'Funnels and conversion',
+  body: `<p>A <b>funnel</b> counts users at each step: view_product → add_to_cart → checkout → purchase. Count <b>distinct users</b>, not events.</p>
+<p>A strict funnel also checks order: a user counts at step 2 only if step 2 happened after their first step 1. Use MIN(ts) per step per user, then compare.</p>
+<pre>SELECT user_id,
+  MIN(CASE WHEN event_type = 'view_product' THEN ts END) AS t_view,
+  MIN(CASE WHEN event_type = 'add_to_cart' THEN ts END) AS t_cart
+FROM events GROUP BY user_id;</pre>`,
+  example: `SELECT event_type, COUNT(*) AS events, COUNT(DISTINCT user_id) AS users
+FROM events GROUP BY event_type;`,
+  ex: [
+    { p: 'One row with distinct users per step: <b>viewed</b>, <b>carted</b>, <b>checked_out</b>, <b>purchased</b>, and <b>conversion_pct</b> = purchased / viewed (1 decimal).', s: `SELECT COUNT(DISTINCT CASE WHEN event_type = 'view_product' THEN user_id END) AS viewed, COUNT(DISTINCT CASE WHEN event_type = 'add_to_cart' THEN user_id END) AS carted, COUNT(DISTINCT CASE WHEN event_type = 'checkout' THEN user_id END) AS checked_out, COUNT(DISTINCT CASE WHEN event_type = 'purchase' THEN user_id END) AS purchased, ROUND(100.0 * COUNT(DISTINCT CASE WHEN event_type = 'purchase' THEN user_id END) / COUNT(DISTINCT CASE WHEN event_type = 'view_product' THEN user_id END), 1) AS conversion_pct FROM events;`, h: 'COUNT(DISTINCT CASE WHEN event_type = … THEN user_id END) per step.' },
+    { p: 'Purchase conversion by <b>platform</b>: <b>platform</b>, <b>viewers</b>, <b>buyers</b>, <b>conversion_pct</b> (1 decimal). Count only purchases that happened <b>after</b> the user\'s first view.', s: `WITH f AS (SELECT user_id, MIN(CASE WHEN event_type = 'view_product' THEN ts END) AS t_view, MIN(CASE WHEN event_type = 'purchase' THEN ts END) AS t_buy FROM events GROUP BY user_id) SELECT u.platform, COUNT(f.t_view) AS viewers, SUM(CASE WHEN f.t_buy > f.t_view THEN 1 ELSE 0 END) AS buyers, ROUND(100.0 * SUM(CASE WHEN f.t_buy > f.t_view THEN 1 ELSE 0 END) / COUNT(f.t_view), 1) AS conversion_pct FROM f JOIN app_users u ON u.user_id = f.user_id GROUP BY u.platform;`, h: 'Per user: MIN view ts and MIN purchase ts. A buyer has t_buy > t_view. Then group by platform.' }
+  ] },
+
+{ id: 'sessions', track: 'ana', title: 'Sessionization',
+  body: `<p>A <b>session</b> ends after 30 minutes of no activity. Steps:</p>
+<ol><li>LAG the previous event time per user.</li><li>Flag a new session when the gap &gt; 30 min (or no previous event).</li><li>Running SUM of the flag = session number.</li></ol>
+<pre>CASE WHEN prev_ts IS NULL
+  OR (julianday(ts) - julianday(prev_ts)) * 24 * 60 &gt; 30
+THEN 1 ELSE 0 END AS new_session</pre>
+<p class="tip">julianday differences are in days. Multiply by 1440 for minutes.</p>`,
+  example: `SELECT user_id, ts,
+  ROUND((julianday(ts) - julianday(LAG(ts) OVER (PARTITION BY user_id ORDER BY ts))) * 1440, 1) AS gap_min
+FROM events WHERE user_id = 3;`,
+  ex: [
+    { p: 'Number of sessions per user (30-minute rule). Return <b>user_id</b>, <b>sessions</b>. Break same-ts ties by event_id.', s: `WITH g AS (SELECT user_id, ts, LAG(ts) OVER (PARTITION BY user_id ORDER BY ts, event_id) AS prev_ts FROM events) SELECT user_id, SUM(CASE WHEN prev_ts IS NULL OR (julianday(ts) - julianday(prev_ts)) * 1440 > 30 THEN 1 ELSE 0 END) AS sessions FROM g GROUP BY user_id;`, h: 'Flag new sessions with LAG, then SUM the flags per user.' },
+    { p: 'Session stats: <b>sessions</b> (total), <b>avg_events</b> per session (2 decimals), <b>avg_minutes</b> = average time from first to last event in a session (1 decimal).', s: `WITH g AS (SELECT user_id, event_id, ts, CASE WHEN LAG(ts) OVER (PARTITION BY user_id ORDER BY ts, event_id) IS NULL OR (julianday(ts) - julianday(LAG(ts) OVER (PARTITION BY user_id ORDER BY ts, event_id))) * 1440 > 30 THEN 1 ELSE 0 END AS new_s FROM events), n AS (SELECT user_id, ts, SUM(new_s) OVER (PARTITION BY user_id ORDER BY ts, event_id ROWS UNBOUNDED PRECEDING) AS sid FROM g), s AS (SELECT user_id, sid, COUNT(*) AS ev, (julianday(MAX(ts)) - julianday(MIN(ts))) * 1440 AS mins FROM n GROUP BY user_id, sid) SELECT COUNT(*) AS sessions, ROUND(AVG(ev), 2) AS avg_events, ROUND(AVG(mins), 1) AS avg_minutes FROM s;`, h: 'Flag → running SUM = session id → group by (user, session id) → average.' }
+  ] },
+
+{ id: 'growth', track: 'ana', title: 'Active users and growth',
+  body: `<p><b>DAU</b> = distinct active users per day. A 7-day rolling average smooths weekday noise: <code>AVG(dau) OVER (ORDER BY d ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)</code>.</p>
+<p><b>Year-over-year</b>: put this year and last year side by side. Join the monthly table to itself on month number, or use LAG(x, 12) on a continuous monthly series.</p>
+<p class="tip">Rolling windows with ROWS assume no missing days. Fill gaps with a date series first when days can be empty.</p>`,
+  example: `SELECT login_date, COUNT(DISTINCT user_id) AS dau
+FROM logins
+WHERE login_date LIKE '2025-03%'
+GROUP BY login_date;`,
+  ex: [
+    { p: 'DAU for each day of <b>March 2025</b> with a 7-day rolling average (current + 6 previous days in March). Return <b>login_date</b>, <b>dau</b>, <b>dau_7d</b> (1 decimal), ordered by date.', s: `WITH d AS (SELECT login_date, COUNT(DISTINCT user_id) AS dau FROM logins WHERE login_date LIKE '2025-03%' GROUP BY login_date) SELECT login_date, dau, ROUND(AVG(dau) OVER (ORDER BY login_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 1) AS dau_7d FROM d ORDER BY login_date;`, ordered: true, h: 'CTE of DAU, then AVG over ROWS BETWEEN 6 PRECEDING AND CURRENT ROW.' },
+    { p: 'Year-over-year revenue (non-cancelled) per calendar month: <b>month</b> (01–12), <b>rev_2024</b>, <b>rev_2025</b> (2 decimals) and <b>yoy_pct</b> (1 decimal). Order by month.', s: `WITH m AS (SELECT substr(o.order_date, 1, 4) AS yr, substr(o.order_date, 6, 2) AS month, SUM(oi.qty * oi.unit_price) AS rev FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' GROUP BY yr, month) SELECT a.month, ROUND(a.rev, 2) AS rev_2024, ROUND(b.rev, 2) AS rev_2025, ROUND(100.0 * (b.rev - a.rev) / a.rev, 1) AS yoy_pct FROM m a JOIN m b ON b.month = a.month AND b.yr = '2025' WHERE a.yr = '2024' ORDER BY a.month;`, ordered: true, h: 'Monthly revenue CTE with year and month, then join 2024 to 2025 on month.' }
+  ] },
+
+{ id: 'classic', track: 'ana', title: 'Classic interview problems',
+  body: `<p>These show up again and again in data interviews:</p>
+<ul><li><b>Nth highest</b>: DENSE_RANK, or ORDER BY … LIMIT 1 OFFSET n−1 on DISTINCT values.</li><li><b>Relational division</b> ("customers who bought in every month"): GROUP BY, then HAVING COUNT(DISTINCT month) = number of months.</li><li><b>Nth event per entity</b>: ROW_NUMBER, keep rn = N.</li><li><b>Compare to group extremes</b>: MAX/MIN with GROUP BY or windows.</li></ul>
+<p class="tip">Always ask: "How do you want ties handled?" It is often the point of the question.</p>`,
+  example: `SELECT DISTINCT salary FROM employees
+ORDER BY salary DESC LIMIT 1 OFFSET 1;`,
+  ex: [
+    { p: 'Return the <b>third highest distinct salary</b> as <b>salary</b>.', s: `SELECT salary FROM (SELECT DISTINCT salary FROM employees) ORDER BY salary DESC LIMIT 1 OFFSET 2;`, h: 'DISTINCT salaries, ORDER BY DESC, LIMIT 1 OFFSET 2. Or DENSE_RANK = 3.' },
+    { p: 'Customers who placed an order in <b>every month of Q4 2025</b> (Oct, Nov, Dec). Return <b>customer_id</b>.', s: `SELECT customer_id FROM orders WHERE order_date BETWEEN '2025-10-01' AND '2025-12-31' GROUP BY customer_id HAVING COUNT(DISTINCT substr(order_date, 1, 7)) = 3;`, h: 'Filter Q4, GROUP BY customer, HAVING COUNT(DISTINCT month) = 3.' },
+    { p: 'Each customer\'s <b>third order</b> (by date, ties by order_id): <b>customer_id</b>, <b>order_id</b>, <b>order_date</b>. Skip customers with fewer than 3 orders.', s: `SELECT customer_id, order_id, order_date FROM (SELECT customer_id, order_id, order_date, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS rn FROM orders) t WHERE rn = 3;`, h: 'ROW_NUMBER per customer, keep rn = 3.' },
+    { p: 'Departments where the top salary is <b>more than twice</b> the lowest salary. Return department <b>name</b>, <b>max_salary</b>, <b>min_salary</b>.', s: `SELECT d.name, MAX(e.salary) AS max_salary, MIN(e.salary) AS min_salary FROM employees e JOIN departments d ON d.dept_id = e.dept_id GROUP BY d.dept_id, d.name HAVING MAX(e.salary) > 2 * MIN(e.salary);`, h: 'GROUP BY department, HAVING MAX > 2 * MIN.' }
+  ] },
+
+// ───────────── EXPERT ─────────────
+{ id: 'plans', track: 'pro', title: 'Query plans and indexes',
+  body: `<p><code>EXPLAIN QUERY PLAN</code> shows how SQLite runs a query. Read it for two words:</p>
+<ul><li><b>SCAN table</b>: reads every row. Slow on big tables.</li><li><b>SEARCH table USING INDEX</b>: jumps to matching rows via a B-tree.</li><li><b>COVERING INDEX</b>: the index holds every needed column, so the table is not read at all.</li><li><b>USE TEMP B-TREE FOR ORDER BY</b>: an extra sort step.</li></ul>
+<p>A <b>composite index</b> (a, b) helps filters on a, or on a and b. Put equality columns first, then the range or sort column. It does not help a filter on b alone.</p>
+<p class="tip">Postgres: <code>EXPLAIN ANALYZE</code> shows Seq Scan vs Index Scan / Index Only Scan, with real times.</p>
+<p>In these exercises, write the CREATE INDEX statement. The checker reads the plan of a fixed query.</p>`,
+  example: `EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 42;`,
+  ex: [
+    { p: 'Make this query use an index (plan must say <b>USING INDEX</b>):<pre>SELECT * FROM orders WHERE customer_id = 42;</pre>Write the CREATE INDEX statement.', s: `CREATE INDEX idx_orders_customer ON orders(customer_id);`, kind: 'plan', planQuery: `SELECT * FROM orders WHERE customer_id = 42`, expect: 'USING (COVERING )?INDEX', h: 'CREATE INDEX some_name ON orders(customer_id);' },
+    { p: 'Create one index so this query reads <b>only the index</b> (COVERING INDEX) and needs <b>no extra sort</b>:<pre>SELECT order_date, status FROM orders\nWHERE customer_id = 7 ORDER BY order_date;</pre>', s: `CREATE INDEX idx_orders_cust_date ON orders(customer_id, order_date, status);`, kind: 'plan', planQuery: `SELECT order_date, status FROM orders WHERE customer_id = 7 ORDER BY order_date`, expect: 'COVERING INDEX', notExpect: 'TEMP B-TREE', h: 'Equality column first, then the sort column, then the extra column: (customer_id, order_date, status).' },
+    { p: 'Create an index that this query can use on <b>both</b> conditions (plan shows <code>status=? AND order_date&gt;?</code>):<pre>SELECT order_id FROM orders\nWHERE status = \'delivered\' AND order_date &gt; \'2025-06-01\';</pre>', s: `CREATE INDEX idx_orders_status_date ON orders(status, order_date);`, kind: 'plan', planQuery: `SELECT order_id FROM orders WHERE status = 'delivered' AND order_date > '2025-06-01'`, expect: 'status=\\? AND order_date>\\?', h: 'Equality column first, range column second: (status, order_date).' }
+  ] },
+
+{ id: 'sargable', track: 'pro', title: 'Sargable queries and expression indexes',
+  body: `<p>A condition is <b>sargable</b> when the database can use an index for it. Wrapping the indexed column in a function breaks that:</p>
+<pre>-- not sargable: scans every row
+WHERE strftime('%Y', order_date) = '2025'
+-- sargable: range on the raw column
+WHERE order_date &gt;= '2025-01-01' AND order_date &lt; '2026-01-01'</pre>
+<p>Other common breakers: <code>col + 1 = 5</code>, <code>LIKE '%abc'</code> (leading wildcard), implicit type casts.</p>
+<p>When you must filter on an expression, index the expression itself: <code>CREATE INDEX … ON customers(lower(email))</code>.</p>`,
+  example: `EXPLAIN QUERY PLAN
+SELECT COUNT(*) FROM orders WHERE strftime('%Y', order_date) = '2025';`,
+  ex: [
+    { p: 'An index on order_date exists. Count the orders of <b>2025</b> as <b>orders</b> with a query that <b>uses that index</b> (the plan must not scan the table).', setup: `CREATE INDEX idx_orders_date ON orders(order_date);`, s: `SELECT COUNT(*) AS orders FROM orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01';`, kind: 'rplan', expect: 'SEARCH orders USING (COVERING )?INDEX idx_orders_date', h: "Use a range on the raw column: order_date >= '2025-01-01' AND order_date < '2026-01-01'." },
+    { p: 'Users search by email in any case. Create an index so this query uses it:<pre>SELECT * FROM customers\nWHERE lower(email) = \'ava.park@gmail.com\';</pre>', s: `CREATE INDEX idx_customers_lower_email ON customers(lower(email));`, kind: 'plan', planQuery: `SELECT * FROM customers WHERE lower(email) = 'ava.park@gmail.com'`, expect: 'USING INDEX', h: 'Index the expression: ON customers(lower(email)).' }
+  ] },
+
+{ id: 'design', track: 'pro', title: 'Schema design and constraints',
+  body: `<p>Good schemas stop bad data at the door. Tools:</p>
+<ul><li><b>PRIMARY KEY</b>: unique row id. <b>UNIQUE</b>: no duplicates in a column set.</li><li><b>NOT NULL</b>, <b>CHECK (condition)</b>, <b>REFERENCES other(col)</b> (foreign key).</li></ul>
+<p><b>Normalization</b>: store each fact once. 1NF: atomic values. 2NF: no column depends on part of a composite key. 3NF: no column depends on another non-key column (city depends on customer, not on order). A denormalized table invites update anomalies: one customer ends up with two cities.</p>
+<p class="tip">Foreign keys are ON in this checker (PRAGMA foreign_keys = ON).</p>`,
+  example: `SELECT sql FROM sqlite_master WHERE name = 'order_items';`,
+  ex: [
+    { p: 'Create table <b>shipments</b>: <b>shipment_id</b> integer primary key; <b>order_id</b> required, must exist in orders; <b>carrier</b> required, only \'ups\', \'fedex\' or \'usps\'; <b>shipped_at</b> required text; <b>delivered_at</b> optional text that cannot be earlier than shipped_at.', s: `CREATE TABLE shipments (shipment_id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(order_id), carrier TEXT NOT NULL CHECK (carrier IN ('ups', 'fedex', 'usps')), shipped_at TEXT NOT NULL, delivered_at TEXT, CHECK (delivered_at IS NULL OR delivered_at >= shipped_at));`, kind: 'ddl', tests: [
+        { sql: `INSERT INTO shipments (order_id, carrier, shipped_at, delivered_at) VALUES (1, 'ups', '2025-01-02', '2025-01-05')`, ok: true, why: 'a valid shipment' },
+        { sql: `INSERT INTO shipments (order_id, carrier, shipped_at) VALUES (2, 'fedex', '2025-01-02')`, ok: true, why: 'a shipment not yet delivered' },
+        { sql: `INSERT INTO shipments (order_id, carrier, shipped_at) VALUES (1, 'dhl', '2025-01-02')`, ok: false, why: "carrier 'dhl'" },
+        { sql: `INSERT INTO shipments (order_id, carrier, shipped_at) VALUES (NULL, 'ups', '2025-01-02')`, ok: false, why: 'a NULL order_id' },
+        { sql: `INSERT INTO shipments (order_id, carrier, shipped_at) VALUES (99999, 'ups', '2025-01-02')`, ok: false, why: 'an order_id that does not exist' },
+        { sql: `INSERT INTO shipments (order_id, carrier, shipped_at, delivered_at) VALUES (1, 'ups', '2025-01-05', '2025-01-02')`, ok: false, why: 'delivered before shipped' },
+        { sql: `INSERT INTO shipments (order_id, carrier) VALUES (1, 'ups')`, ok: false, why: 'a missing shipped_at' }], h: "Column CHECK for carrier, table CHECK (delivered_at IS NULL OR delivered_at >= shipped_at)." },
+    { p: 'Create table <b>reviews</b>: <b>review_id</b> integer primary key, <b>product_id</b> and <b>customer_id</b> required (both foreign keys), <b>stars</b> integer 1 to 5 required, <b>body</b> optional. A customer can review a product <b>only once</b>.', s: `CREATE TABLE reviews (review_id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL REFERENCES products(product_id), customer_id INTEGER NOT NULL REFERENCES customers(customer_id), stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5), body TEXT, UNIQUE (product_id, customer_id));`, kind: 'ddl', tests: [
+        { sql: `INSERT INTO reviews (product_id, customer_id, stars, body) VALUES (1, 1, 5, 'Great')`, ok: true, why: 'a valid review' },
+        { sql: `INSERT INTO reviews (product_id, customer_id, stars) VALUES (2, 1, 3)`, ok: true, why: 'the same customer reviewing another product' },
+        { sql: `INSERT INTO reviews (product_id, customer_id, stars) VALUES (1, 1, 4)`, ok: false, why: 'a second review of the same product by the same customer' },
+        { sql: `INSERT INTO reviews (product_id, customer_id, stars) VALUES (3, 2, 6)`, ok: false, why: '6 stars' },
+        { sql: `INSERT INTO reviews (product_id, customer_id, stars) VALUES (3, 2, 0)`, ok: false, why: '0 stars' },
+        { sql: `INSERT INTO reviews (product_id, customer_id, stars) VALUES (999, 2, 4)`, ok: false, why: 'a product that does not exist' },
+        { sql: `INSERT INTO reviews (product_id, customer_id) VALUES (4, 2)`, ok: false, why: 'missing stars' }], h: 'UNIQUE (product_id, customer_id) and CHECK (stars BETWEEN 1 AND 5).' },
+    { p: 'A legacy table <b>flat_orders</b>(order_id, customer_name, customer_city, product, amount) repeats customer data on every row. Find the update anomalies: customers who appear with <b>more than one city</b>. Return <b>customer_name</b>, <b>cities</b> (count).', setup: `CREATE TABLE flat_orders (order_id INTEGER, customer_name TEXT, customer_city TEXT, product TEXT, amount REAL); INSERT INTO flat_orders SELECT o.order_id, c.name, CASE WHEN o.order_id % 17 = 0 THEN 'San Jose' ELSE c.city END, p.name, oi.qty * oi.unit_price FROM orders o JOIN customers c USING (customer_id) JOIN order_items oi USING (order_id) JOIN products p USING (product_id);`, s: `SELECT customer_name, COUNT(DISTINCT customer_city) AS cities FROM flat_orders GROUP BY customer_name HAVING COUNT(DISTINCT customer_city) > 1;`, h: 'GROUP BY customer_name HAVING COUNT(DISTINCT customer_city) > 1.' }
+  ] },
+
+{ id: 'tx', track: 'pro', title: 'Transactions, UPSERT and safe changes',
+  body: `<p>A <b>transaction</b> groups statements so they all succeed or all fail (atomicity). <code>BEGIN; … COMMIT;</code> or <code>ROLLBACK;</code>.</p>
+<p><b>ACID</b>: Atomic, Consistent, Isolated, Durable. Isolation levels (weakest to strongest): read uncommitted, read committed (Postgres default), repeatable read, serializable (SQLite default). Weaker levels allow dirty reads, non-repeatable reads and phantoms.</p>
+<p><b>UPSERT</b> inserts or updates in one statement:</p>
+<pre>INSERT INTO inventory (product_id, qty) VALUES (3, 5)
+ON CONFLICT (product_id) DO UPDATE SET qty = qty + excluded.qty;</pre>
+<p class="tip">Before a DELETE or UPDATE, run the same WHERE as a SELECT. Check the row count first.</p>`,
+  example: `SELECT dept_id, name, budget FROM departments;`,
+  ex: [
+    { p: 'Table <b>inventory</b>(product_id primary key, qty) exists. In <b>one INSERT statement</b>, add 5 units for product 3 (it exists) and 5 units for product 21 (it does not).', setup: `CREATE TABLE inventory (product_id INTEGER PRIMARY KEY, qty INTEGER NOT NULL); INSERT INTO inventory SELECT product_id, 10 FROM products;`, s: `INSERT INTO inventory (product_id, qty) VALUES (3, 5), (21, 5) ON CONFLICT (product_id) DO UPDATE SET qty = qty + excluded.qty;`, kind: 'state', verify: `SELECT product_id, qty FROM inventory ORDER BY product_id`, h: 'INSERT … VALUES (3, 5), (21, 5) ON CONFLICT (product_id) DO UPDATE SET qty = qty + excluded.qty.' },
+    { p: 'Move a budget of <b>50000</b> from department 1 (Engineering) to department 6 (Research) in <b>one transaction</b>.', s: `BEGIN; UPDATE departments SET budget = budget - 50000 WHERE dept_id = 1; UPDATE departments SET budget = budget + 50000 WHERE dept_id = 6; COMMIT;`, kind: 'state', verify: `SELECT dept_id, budget FROM departments ORDER BY dept_id`, h: 'BEGIN; two UPDATEs; COMMIT;' },
+    { p: 'Delete the duplicate rows from <b>truck_faults</b>. Keep the lowest fault_id in each (truck_id, ts, code) group.', s: `DELETE FROM truck_faults WHERE fault_id NOT IN (SELECT MIN(fault_id) FROM truck_faults GROUP BY truck_id, ts, code);`, kind: 'state', verify: `SELECT COUNT(*), SUM(fault_id) FROM truck_faults`, h: 'DELETE … WHERE fault_id NOT IN (SELECT MIN(fault_id) … GROUP BY truck_id, ts, code).' }
+  ] },
+
+{ id: 'boss', track: 'pro', title: 'Final boss: hard interview set',
+  body: `<p>Mixed hard problems. No new syntax: combine CTEs, windows and joins. Plan in steps before you type.</p>
+<ol><li>State the grain of the result (one row per what?).</li><li>Build each step as a CTE.</li><li>Decide how ties work.</li><li>Check edge cases: NULLs, empty groups, duplicates.</li></ol>`,
+  example: `SELECT machine, COUNT(*) AS welds,
+  ROUND(AVG(result = 'fail') * 100, 1) AS fail_pct
+FROM welds GROUP BY machine;`,
+  ex: [
+    { p: 'Median <b>power_w</b> per machine: <b>machine</b>, <b>median_power</b> (2 decimals).', s: `WITH r AS (SELECT machine, power_w, ROW_NUMBER() OVER (PARTITION BY machine ORDER BY power_w) AS rn, COUNT(*) OVER (PARTITION BY machine) AS n FROM welds) SELECT machine, ROUND(AVG(power_w), 2) AS median_power FROM r WHERE rn IN ((n + 1) / 2, (n + 2) / 2) GROUP BY machine;`, h: 'ROW_NUMBER and COUNT(*) per machine partition, middle rows, AVG per machine.' },
+    { p: 'For each customer who ordered, the product they bought the most units of (sum of qty). Ties: lowest product_id. Return <b>customer_id</b>, <b>product_id</b>, <b>units</b>.', s: `WITH u AS (SELECT o.customer_id, oi.product_id, SUM(oi.qty) AS units FROM orders o JOIN order_items oi ON oi.order_id = o.order_id GROUP BY o.customer_id, oi.product_id) SELECT customer_id, product_id, units FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY units DESC, product_id) AS rn FROM u) t WHERE rn = 1;`, h: 'Units per (customer, product), then ROW_NUMBER ORDER BY units DESC, product_id.' },
+    { p: 'Pay inversions: pairs in the same department where the employee hired <b>later</b> earns <b>more</b>. Return <b>senior</b>, <b>junior</b> (names), <b>senior_salary</b>, <b>junior_salary</b>.', s: `SELECT s.name AS senior, j.name AS junior, s.salary AS senior_salary, j.salary AS junior_salary FROM employees s JOIN employees j ON j.dept_id = s.dept_id AND j.hire_date > s.hire_date AND j.salary > s.salary;`, h: 'Self-join on same dept_id, j.hire_date > s.hire_date AND j.salary > s.salary.' },
+    { p: 'Top 3 products by revenue (non-cancelled) in <b>each month of Q4 2025</b>. Ties: lower product_id first. Return <b>month</b>, <b>product_id</b>, <b>revenue</b> (2 decimals), <b>rnk</b>.', s: `WITH m AS (SELECT substr(o.order_date, 1, 7) AS month, oi.product_id, SUM(oi.qty * oi.unit_price) AS revenue FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date >= '2025-10-01' GROUP BY month, oi.product_id), r AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY month ORDER BY revenue DESC, product_id) AS rnk FROM m) SELECT month, product_id, ROUND(revenue, 2) AS revenue, rnk FROM r WHERE rnk <= 3;`, h: 'Revenue per (month, product), ROW_NUMBER per month, keep ≤ 3.' }
+  ] }
+];
+
+const SCHEMA_NOTES = {
+  customers: 'One row per customer. referred_by points to another customer.',
+  products: 'Catalog. discontinued is 0 or 1.',
+  orders: 'status: delivered, shipped, cancelled, returned. channel: web, app, store.',
+  order_items: 'Line items. Revenue = qty * unit_price.',
+  departments: 'Company departments. Legal has no employees.',
+  employees: 'manager_id points to another employee. CEO has no manager.',
+  app_users: 'Mobile/web app users, signed up Jan to Mar 2025.',
+  events: 'view_product, add_to_cart, checkout, purchase. ts is a timestamp.',
+  logins: 'One row per user per active day.',
+  welds: 'Laser weld log for 3 machines. result: pass or fail.',
+  truck_faults: 'Fleet fault codes, Nov 2025. Has duplicate rows on purpose.'
+};
+if (typeof module !== 'undefined') module.exports = { TRACKS, LESSONS, SCHEMA_NOTES };
+</script>
+<script>// Grading engine shared by the app and the test script.
+const Engine = (() => {
+  let SQL = null, base = null;
+  function init(sqlLib, dataSQL) { SQL = sqlLib; const db = new SQL.Database(); db.exec(dataSQL); base = db.export(); db.close(); }
+  function fresh() { const db = new SQL.Database(base); db.exec('PRAGMA foreign_keys = ON;'); return db; }
+  function lastResult(db, sql) {
+    const res = db.exec(sql);
+    for (let i = res.length - 1; i >= 0; i--) if (res[i].columns.length) return res[i];
+    return { columns: [], values: [] };
+  }
+  function norm(v) {
+    if (v === null || v === undefined) return '∅';
+    if (typeof v === 'number') return 'n' + (Math.round(v * 100) / 100);
+    if (v instanceof Uint8Array) return 'b' + v.length;
+    return 's' + String(v);
+  }
+  const rowKey = (r) => r.map(norm).join('\u0001');
+  function compare(got, exp, ordered) {
+    if (got.columns.length !== exp.columns.length) return { ok: false, msg: `Your result has ${got.columns.length} column${got.columns.length === 1 ? '' : 's'}. The expected result has ${exp.columns.length}.` };
+    if (got.values.length !== exp.values.length) return { ok: false, msg: `Your result has ${got.values.length} row${got.values.length === 1 ? '' : 's'}. The expected result has ${exp.values.length}.` };
+    const g = got.values.map(rowKey), e = exp.values.map(rowKey);
+    if (ordered) {
+      const gs = [...g].sort().join('\n'), es = [...e].sort().join('\n');
+      if (gs === es && g.join('\n') !== e.join('\n')) return { ok: false, msg: 'The rows are right, but the order is wrong. Check your ORDER BY.' };
+      for (let i = 0; i < g.length; i++) if (g[i] !== e[i]) return { ok: false, msg: `Row ${i + 1} is different from the expected row ${i + 1}.` };
+      return { ok: true };
+    }
+    const gs = [...g].sort(), es = [...e].sort();
+    for (let i = 0; i < gs.length; i++) if (gs[i] !== es[i]) {
+      // check if same set with different column order
+      const sortCols = (vals) => vals.map(r => r.map(norm).sort().join('\u0001')).sort().join('\n');
+      if (sortCols(got.values) === sortCols(exp.values)) return { ok: false, msg: 'The values are right, but the columns are in a different order.' };
+      return { ok: false, msg: 'Same shape, but some values are different. Compare with the expected output.' };
+    }
+    return { ok: true };
+  }
+  function planText(db, q) { const r = db.exec('EXPLAIN QUERY PLAN ' + q); return r.length ? r[0].values.map(v => v[v.length - 1]).join('\n') : ''; }
+  function lastStatement(sql) {
+    const parts = sql.split(';').map(s => s.trim()).filter(Boolean);
+    return parts[parts.length - 1] || '';
+  }
+  // Run SQL freely (playground / example). Returns result sets.
+  function run(sql, setup) {
+    const db = fresh();
+    try { if (setup) db.exec(setup); const res = db.exec(sql); return { res }; }
+    catch (e) { return { error: e.message }; }
+    finally { db.close(); }
+  }
+  function expected(ex) {
+    const db = fresh();
+    try {
+      if (ex.setup) db.exec(ex.setup);
+      if (ex.kind === 'state') { db.exec(ex.s); return lastResult(db, ex.verify); }
+      if (ex.kind === 'plan' || ex.kind === 'ddl') return null;
+      return lastResult(db, ex.s);
+    } finally { db.close(); }
+  }
+  function grade(ex, sql) {
+    if (!sql.trim()) return { ok: false, msg: 'Type a query first.' };
+    const db = fresh();
+    try {
+      if (ex.setup) db.exec(ex.setup);
+      const kind = ex.kind || 'result';
+      if (kind === 'result' || kind === 'rplan') {
+        let got;
+        try { got = lastResult(db, sql); } catch (e) { return { ok: false, error: e.message, msg: 'SQL error: ' + e.message }; }
+        const exp = expected(ex);
+        const c = compare(got, exp, ex.ordered);
+        if (c.ok && kind === 'rplan') {
+          const plan = planText(db, lastStatement(sql));
+          if (!new RegExp(ex.expect, 'i').test(plan)) return { ok: false, got, plan, msg: 'The result is right, but the plan does not use the index. Plan: ' + plan.replace(/\n/g, ' · ') };
+          return { ok: true, got, plan };
+        }
+        return { ...c, got };
+      }
+      if (kind === 'plan') {
+        try { db.exec(sql); } catch (e) { return { ok: false, error: e.message, msg: 'SQL error: ' + e.message }; }
+        const plan = planText(db, ex.planQuery);
+        const okE = new RegExp(ex.expect, 'i').test(plan);
+        const okN = !ex.notExpect || !new RegExp(ex.notExpect, 'i').test(plan);
+        const got = { columns: ['query plan'], values: plan.split('\n').map(l => [l]) };
+        if (okE && okN) return { ok: true, got, plan };
+        return { ok: false, got, plan, msg: !okE ? 'The plan does not show what we need yet. Read the plan below.' : 'Almost. The plan still has an extra sort step (TEMP B-TREE).' };
+      }
+      if (kind === 'ddl') {
+        try { db.exec(sql); } catch (e) { return { ok: false, error: e.message, msg: 'SQL error: ' + e.message }; }
+        const rows = [];
+        let ok = true, first = null;
+        for (const t of ex.tests) {
+          db.exec('SAVEPOINT t');
+          let passed;
+          try { db.exec(t.sql); passed = true; } catch (e) { passed = false; }
+          db.exec('ROLLBACK TO t; RELEASE t;');
+          const good = passed === t.ok;
+          if (t.ok && passed) db.exec(t.sql); // keep valid rows so later tests (e.g. UNIQUE) see them
+          rows.push([t.why, t.ok ? 'accept' : 'reject', passed ? 'accepted' : 'rejected', good ? '✓' : '✗']);
+          if (!good && ok) { ok = false; first = t; }
+        }
+        const got = { columns: ['test', 'should', 'your table', ''], values: rows };
+        return ok ? { ok: true, got } : { ok: false, got, msg: `Your table ${first.ok ? 'rejected' : 'accepted'} ${first.why}.` };
+      }
+      if (kind === 'state') {
+        try { db.exec(sql); } catch (e) { return { ok: false, error: e.message, msg: 'SQL error: ' + e.message }; }
+        const got = lastResult(db, ex.verify);
+        const exp = expected(ex);
+        const c = compare(got, exp, true);
+        return c.ok ? { ok: true, got } : { ok: false, got, msg: 'The data after your change is not what we expect. Compare with the expected state.' };
+      }
+    } catch (e) { return { ok: false, error: e.message, msg: 'SQL error: ' + e.message }; }
+    finally { db.close(); }
+  }
+  return { init, run, grade, expected, planText };
+})();
+if (typeof module !== 'undefined') module.exports = { Engine };
+</script>
+<script>{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICON = {
+  learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H14a4 4 0 0 1 4 4v5.5"/><circle cx="12" cy="6" r="1.2" fill="currentColor"/></svg>',
+  practice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+  stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+
+// ---------- state ----------
+const KEY = 'sqltrainer.v1';
+let S = { xp: 0, solved: {}, revealed: {}, drafts: {}, days: {}, goal: 30, tried: {}, best: 0, play: '' };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function streak() {
+  let n = 0; const d = new Date();
+  if (!S.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (S.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const trackOf = (id) => TRACKS.find(t => t.id === id);
+const exId = (L, i) => L.id + '-' + i;
+const ALL = []; LESSONS.forEach(L => L.ex.forEach((e, i) => ALL.push({ L, i, e, id: exId(L, i) })));
+const lessonDone = (L) => L.ex.filter((e, i) => S.solved[exId(L, i)]).length;
+
+// ---------- engine ----------
+let ready = false;
+const loadEl = $('#loading');
+function bootEngine() {
+  if (typeof initSqlJs !== 'function') { loadEl.textContent = 'Could not load the SQL engine. Check your connection and reload.'; return; }
+  initSqlJs(window.SQLJS_OPTS || {}).then(SQL => { Engine.init(SQL, buildDataSQL()); ready = true; loadEl.hidden = true; document.querySelectorAll('[data-needs-engine]').forEach(b => b.disabled = false); })
+    .catch(() => { loadEl.textContent = 'Could not start the SQL engine. Reload the page.'; });
+}
+
+// ---------- highlighting ----------
+const KW = new Set('select from where and or not in is null as join left right full inner outer cross on using group by order having limit offset distinct case when then else end with recursive union all intersect except over partition rows range between preceding following current row unbounded insert into values update set delete create table index primary key references unique check default begin commit rollback savepoint release explain query plan conflict do nothing excluded asc desc like exists filter window if drop alter add column view integer text real'.split(' '));
+const FN = new Set('count sum avg min max round cast coalesce nullif ifnull row_number rank dense_rank ntile lag lead first_value last_value nth_value percent_rank cume_dist strftime date datetime julianday substr instr lower upper length trim replace abs total group_concat printf iif'.split(' '));
+function highlight(src) {
+  const re = /(--[^\n]*)|('(?:[^']|'')*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)|([\s\S])/g;
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += '<span class="tk-c">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="tk-s">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="tk-n">' + m[3] + '</span>';
+    else if (m[4]) { const w = m[4].toLowerCase(); out += KW.has(w) ? '<span class="tk-k">' + esc(m[4]) + '</span>' : FN.has(w) ? '<span class="tk-f">' + esc(m[4]) + '</span>' : esc(m[4]); }
+    else out += esc(m[5]);
+  }
+  return out + '\n';
+}
+const TABLES = ['customers', 'products', 'orders', 'order_items', 'departments', 'employees', 'app_users', 'events', 'logins', 'welds', 'truck_faults'];
+const CHIPS = ['SELECT', 'FROM', 'WHERE', 'JOIN', 'LEFT JOIN', 'ON', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC', 'AS', 'AND', 'COUNT(*)', 'SUM(', 'AVG(', 'ROUND(', 'CASE WHEN', 'THEN', 'ELSE', 'END', 'WITH', 'OVER (', 'PARTITION BY', 'ROW_NUMBER()', 'LAG(', 'IS NULL', 'DISTINCT', 'LIMIT', '(', ')', ',', '*', '=', "'", ';'];
+function editor(host, value, onChange, onRun) {
+  host.innerHTML = `<div class="ed"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="enter" aria-label="SQL editor"></textarea></div>
+  <div class="chips" role="toolbar" aria-label="Insert keyword">${CHIPS.map(c => `<button type="button" data-ins="${esc(c)}">${esc(c)}</button>`).join('')}${TABLES.map(t => `<button type="button" class="tb" data-ins="${t}">${t}</button>`).join('')}</div>`;
+  const ta = $('textarea', host), pre = $('pre', host);
+  const sync = () => { pre.innerHTML = highlight(ta.value); ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; };
+  ta.value = value || ''; sync();
+  ta.addEventListener('input', () => { sync(); onChange && onChange(ta.value); });
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onRun && onRun(); }
+    else if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); sync(); onChange && onChange(ta.value); }
+  });
+  const chips = $('.chips', host);
+  chips.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  chips.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-ins]'); if (!b) return;
+    let t = b.dataset.ins; const before = ta.value.slice(0, ta.selectionStart);
+    const needSpace = before && !/[\s(]$/.test(before) && !/^[),;]/.test(t);
+    if (needSpace) t = ' ' + t;
+    if (/^[A-Za-z_]/.test(b.dataset.ins) && !/[(]$/.test(t)) t += ' ';
+    if (t.trim() === ',') t = ', ';
+    ta.focus({ preventScroll: true });
+    let st = ta.selectionStart;
+    if (/^[),;]/.test(t) && before.endsWith(' ')) st--;
+    ta.setRangeText(t, st, ta.selectionEnd, 'end'); sync(); onChange && onChange(ta.value);
+  });
+  return { get: () => ta.value, set: (v) => { ta.value = v; sync(); onChange && onChange(v); }, el: ta };
+}
+
+// ---------- result rendering ----------
+function tableHTML(r, max = 200) {
+  if (!r || !r.columns || !r.columns.length) return '<p class="note">The statement ran. It returned no rows.</p>';
+  const rows = r.values.slice(0, max);
+  return `<p class="meta">${r.values.length} row${r.values.length === 1 ? '' : 's'} · ${r.columns.length} column${r.columns.length === 1 ? '' : 's'}${r.values.length > max ? ' · first ' + max + ' shown' : ''}</p>
+  <div class="tbl"><table><thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(v => `<tr>${v.map(x => x === null ? '<td class="nul">NULL</td>' : typeof x === 'number' ? `<td class="num">${esc(Math.round(x * 10000) / 10000)}</td>` : `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function runFree(sql, out, setup) {
+  if (!ready) { out.innerHTML = '<div class="fb info">The SQL engine is still loading.</div>'; return; }
+  const r = Engine.run(sql, setup);
+  if (r.error) { out.innerHTML = `<div class="fb bad">SQL error: ${esc(r.error)}</div>`; return; }
+  const sets = r.res.filter(x => x.columns.length);
+  out.innerHTML = sets.length ? sets.map(x => tableHTML(x)).join('') : '<div class="fb info">The statement ran. It returned no rows.</div>';
+}
+
+// ---------- schema sheet ----------
+const sheet = $('#sheet');
+function openSchema() {
+  const p = $('.panel', sheet);
+  if (!ready) { p.innerHTML = '<div class="grab"></div><h3>Tables</h3><p class="note">The SQL engine is still loading.</p>'; }
+  else {
+    p.innerHTML = `<div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Tables</h3><button class="iconbtn" id="shClose" aria-label="Close">${ICON.close}</button></div><p class="note">Tap a table to see its columns and sample rows.</p>` +
+      TABLES.map(t => {
+        const cols = Engine.run(`PRAGMA table_info(${t})`).res[0].values;
+        const n = Engine.run(`SELECT COUNT(*) FROM ${t}`).res[0].values[0][0];
+        return `<div class="tcard"><button aria-expanded="false"><b>${t}</b><span>${n} rows</span></button><div class="body"><p class="note">${esc(SCHEMA_NOTES[t] || '')}</p><div class="cols">${cols.map(c => `<code>${esc(c[1])} <em>${esc((c[2] || '').toLowerCase())}</em></code>`).join('')}</div><div data-prev="${t}"></div></div></div>`;
+      }).join('');
+    p.querySelectorAll('.tcard>button').forEach(b => b.onclick = () => {
+      const c = b.parentElement; c.classList.toggle('open'); b.setAttribute('aria-expanded', c.classList.contains('open'));
+      const pv = $('[data-prev]', c); if (!pv.innerHTML) pv.innerHTML = tableHTML(Engine.run(`SELECT * FROM ${pv.dataset.prev} LIMIT 5`).res[0]);
+    });
+    $('#shClose', p).onclick = closeSchema;
+  }
+  sheet.classList.add('open');
+}
+function closeSchema() { sheet.classList.remove('open'); }
+$('.scrim', sheet).onclick = closeSchema;
+
+// ---------- XP ----------
+function award(id, track) {
+  if (S.solved[id]) return 0;
+  const full = trackOf(track).xp;
+  const xp = S.revealed[id] ? Math.max(2, Math.round(full / 5)) : full;
+  S.solved[id] = { t: Date.now(), xp };
+  S.xp += xp; const k = today(); S.days[k] = (S.days[k] || 0) + xp;
+  S.best = Math.max(S.best || 0, streak());
+  save(); return xp;
+}
+
+// ---------- views ----------
+const app = $('#app');
+function setTab(name) { document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false')); }
+function nextLesson() { return LESSONS.find(L => lessonDone(L) < L.ex.length) || LESSONS[LESSONS.length - 1]; }
+
+function viewLearn() {
+  document.body.classList.remove('focus'); setTab('learn');
+  const solved = Object.keys(S.solved).length, todayXp = S.days[today()] || 0, nx = nextLesson();
+  const map = TRACKS.map(T => `<div class="mline c-${T.color}" style="--c:var(--${T.color})"><span>${esc(T.name)}</span>${LESSONS.filter(L => L.track === T.id).map(L => `<i class="${lessonDone(L) === L.ex.length ? 'd' : ''}"><b></b></i>`).join('')}</div>`).join('');
+  app.innerHTML = `<div class="view">
+  <section class="hero"><h1>SQL Trainer</h1><p>From joins to window functions, query plans and interview-grade analytics.</p>
+    <div class="map" aria-hidden="true">${map}</div>
+    <div class="stats"><span class="chip">${S.xp} XP</span><span class="chip">${streak()}-day streak</span><span class="chip">${solved}/${ALL.length} solved</span></div>
+    <div class="goal" title="Daily goal"><i style="width:${Math.min(100, todayXp / S.goal * 100)}%"></i></div>
+    <p style="font-size:13px;margin-top:6px">Today: ${todayXp} of ${S.goal} XP</p>
+    <button class="cta" id="go">${solved ? 'Continue' : 'Start'}: ${esc(nx.title)}</button>
+  </section>
+  ${TRACKS.map(T => { const Ls = LESSONS.filter(L => L.track === T.id); return `<section class="track c-${T.color}"><h2><span class="dot">${TRACKS.indexOf(T) + 1}</span>${esc(T.name)}</h2><p class="sub">${esc(T.sub)} · ${T.xp} XP per exercise</p>
+    <div class="stations">${Ls.map(L => { const d = lessonDone(L); return `<button class="st ${d === L.ex.length ? 'done' : ''} ${L === nx ? 'next' : ''}" data-lesson="${L.id}"><span class="s"></span><span class="t">${esc(L.title)}<small>${L.ex.length} exercises</small></span><span class="n">${d}/${L.ex.length}</span></button>`; }).join('')}</div></section>`; }).join('')}
+  </div>`;
+  $('#go').onclick = () => go('lesson-' + nx.id);
+  app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => go('lesson-' + b.dataset.lesson));
+}
+
+// Exercise runner used by lessons, practice and interview mode.
+function exerciseUI(host, item, opts) {
+  const { L, i, e, id } = item; const T = trackOf(L.track);
+  const kindNote = e.kind === 'plan' ? 'Graded by reading the query plan.' : e.kind === 'ddl' ? 'Graded by inserting good and bad rows into your table.' : e.kind === 'state' ? 'Graded by checking the data after your statements run.' : e.kind === 'rplan' ? 'Graded on the result and on the query plan.' : e.ordered ? 'Row order matters here.' : 'Row order does not matter. Column names do not matter.';
+  host.innerHTML = `<div class="prompt">${e.p}</div><p class="note">${kindNote}</p>
+   <div class="label"><span>Your SQL</span><button class="tbbtn" id="tbBtn">${ICON.table}<span>Tables</span></button></div>
+   <div id="edh"></div>
+   <div class="actions"><button class="cta" id="runB" data-needs-engine ${ready ? '' : 'disabled'}>Run</button></div>
+   <div class="mini"><button id="hintB">Hint</button><button id="expB">Expected output</button><button id="solB">Solution</button><button id="resetB">Reset</button></div>
+   <div id="extra"></div><div id="fb"></div><div class="res" id="out"></div>`;
+  const ed = editor($('#edh', host), S.drafts[id] ?? e.start ?? '', (v) => { S.drafts[id] = v; save(); }, () => run());
+  $('#tbBtn', host).onclick = openSchema;
+  const out = $('#out', host), fb = $('#fb', host), extra = $('#extra', host);
+  function run() {
+    if (!ready) return;
+    const g = Engine.grade(e, ed.get());
+    out.innerHTML = g.got ? tableHTML(g.got) : '';
+    if (g.ok) {
+      const xp = award(id, L.track);
+      fb.innerHTML = `<div class="fb ok"><b>Correct${xp ? ' · +' + xp + ' XP' : ''}</b>${S.revealed[id] && xp ? 'Reduced XP because you opened the solution first.' : opts.okNote || ''}</div>`;
+      opts.onSolved && opts.onSolved(fb);
+    } else {
+      S.tried[id] = (S.tried[id] || 0) + 1; save();
+      fb.innerHTML = `<div class="fb bad">${esc(g.msg || 'Not quite.')}</div>`;
+      opts.onFail && opts.onFail();
+    }
+    fb.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  $('#runB', host).onclick = run;
+  $('#hintB', host).onclick = () => { extra.innerHTML = `<div class="hintbox">${esc(e.h)}</div>`; };
+  $('#expB', host).onclick = () => {
+    if (!ready) return;
+    if (e.kind === 'plan') extra.innerHTML = `<div class="fb info">The plan for this query must match: <code>${esc(e.expect.replace(/\\\?/g, '?').replace(/\\/g, ''))}</code>${e.notExpect ? ' and must not contain <code>' + esc(e.notExpect) + '</code>' : ''}.</div>`;
+    else if (e.kind === 'ddl') extra.innerHTML = `<div class="fb info">Your table must accept: ${e.tests.filter(t => t.ok).map(t => esc(t.why)).join('; ')}.<br>It must reject: ${e.tests.filter(t => !t.ok).map(t => esc(t.why)).join('; ')}.</div>`;
+    else extra.innerHTML = `<div class="label"><span>${e.kind === 'state' ? 'Expected state' : 'Expected output'}</span></div>` + tableHTML(Engine.expected(e));
+  };
+  $('#solB', host).onclick = () => {
+    if (!S.solved[id] && !S.revealed[id]) { S.revealed[id] = true; save(); }
+    extra.innerHTML = `<div class="label"><span>Reference solution</span><button class="tbbtn" id="useB">Use it</button></div><pre class="sol">${highlight(formatSQL(e.s))}</pre>`;
+    $('#useB', extra).onclick = () => ed.set(formatSQL(e.s));
+  };
+  $('#resetB', host).onclick = () => { ed.set(e.start || ''); extra.innerHTML = ''; fb.innerHTML = ''; out.innerHTML = ''; };
+  if (S.solved[id]) fb.innerHTML = '<div class="fb info">You solved this one already. Run it again any time.</div>';
+}
+// Light formatter: line breaks before main clauses.
+function formatSQL(s) {
+  return s.replace(/\s+(FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|LEFT JOIN|JOIN|UNION ALL|UNION|INTERSECT|EXCEPT|ON CONFLICT)\b/g, '\n$1')
+    .replace(/\),\s*(\w+) AS \(/g, '),\n$1 AS (').replace(/;\s*/g, ';\n').trim();
+}
+
+function viewLesson(lid, step) {
+  const L = LESSONS.find(x => x.id === lid); if (!L) return go('learn');
+  const T = trackOf(L.track); document.body.classList.add('focus');
+  S.last = lid; save();
+  step = Math.max(0, Math.min(L.ex.length, step | 0));
+  const segs = [0, ...L.ex.map((e, i) => i + 1)].map(k => `<i class="${k === 0 ? (step > 0 ? 'on' : 'cur') : S.solved[exId(L, k - 1)] ? 'on' : k === step ? 'cur' : ''}"></i>`).join('');
+  app.innerHTML = `<div class="view lesson c-${T.color}"><div class="lbar"><button class="iconbtn" id="back" aria-label="Back to the map">${ICON.back}</button><div class="segs">${segs}</div><span class="xpbadge">${S.xp} XP</span></div><div id="lc"></div></div>`;
+  $('#back').onclick = () => go('learn');
+  const lc = $('#lc');
+  if (step === 0) {
+    lc.innerHTML = `<p class="kicker">${esc(T.name)} · Lesson ${LESSONS.filter(x => x.track === L.track).indexOf(L) + 1}</p><h1>${esc(L.title)}</h1><div class="theory">${L.body}</div>
+    <div class="label"><span>Try it: edit and run</span><button class="tbbtn" id="tbBtn">${ICON.table}<span>Tables</span></button></div><div id="edh"></div>
+    <div class="actions"><button class="cta ghost" id="runEx" data-needs-engine ${ready ? '' : 'disabled'}>Run example</button></div><div class="res" id="out"></div>
+    <div class="actions" style="margin-top:22px"><button class="cta" id="start">Practice: ${L.ex.length} exercises</button></div>`;
+    const ed = editor($('#edh'), L.example, null, () => runFree(ed.get(), $('#out')));
+    $('#runEx').onclick = () => runFree(ed.get(), $('#out'));
+    $('#tbBtn').onclick = openSchema;
+    $('#start').onclick = () => go('lesson-' + L.id + '-' + 1);
+  } else {
+    const i = step - 1, item = ALL.find(a => a.id === exId(L, i));
+    lc.innerHTML = `<p class="kicker">${esc(L.title)} · Exercise ${step} of ${L.ex.length}</p><div id="exh"></div><div class="actions" style="margin-top:18px"><button class="cta ghost" id="prev">${step === 1 ? 'Lesson' : 'Previous'}</button><button class="cta ${S.solved[item.id] ? '' : 'ghost'}" id="next">${step === L.ex.length ? 'Finish' : 'Next'}</button></div>`;
+    const nextBtn = $('#next');
+    exerciseUI($('#exh'), item, { onSolved: () => { nextBtn.classList.remove('ghost'); lc.querySelectorAll('.segs i'); document.querySelectorAll('.segs i')[step].className = 'on'; } });
+    $('#prev').onclick = () => go('lesson-' + L.id + (step === 1 ? '' : '-' + (step - 1)));
+    nextBtn.onclick = () => {
+      if (step < L.ex.length) return go('lesson-' + L.id + '-' + (step + 1));
+      const idx = LESSONS.indexOf(L), nl = LESSONS[idx + 1];
+      lc.innerHTML = `<div class="page" style="text-align:center;padding-top:30px"><h1>Lesson complete</h1><p class="lead">${lessonDone(L)} of ${L.ex.length} exercises solved. ${S.xp} XP total.</p>${nl ? `<button class="cta" id="nl">Next: ${esc(nl.title)}</button>` : '<p>You finished the whole line.</p>'}<div class="actions"><button class="cta ghost" id="map">Back to the map</button></div></div>`;
+      if (nl) $('#nl').onclick = () => go('lesson-' + nl.id);
+      $('#map').onclick = () => go('learn');
+    };
+  }
+  window.scrollTo(0, 0);
+}
+
+// Practice: random unsolved, retry list, interview mode.
+let interview = null;
+function viewPractice() {
+  document.body.classList.remove('focus'); setTab('practice');
+  const unsolved = ALL.filter(a => !S.solved[a.id]);
+  const retry = ALL.filter(a => !S.solved[a.id] && S.tried[a.id]);
+  app.innerHTML = `<div class="view page"><h1>Practice</h1><p class="lead">Mix it up. Speed matters in a live interview.</p>
+   <div class="card c-red"><h3>Interview mode</h3><p>3 random problems from Analytics and Expert. 20 minutes. No hints count against you, but the clock runs.</p><button class="cta" id="iv">Start interview</button></div>
+   <div class="card"><h3>Random exercise</h3><p>${unsolved.length} exercises left to solve.</p><button class="cta ghost" id="rnd" ${unsolved.length ? '' : 'disabled'}>Give me one</button></div>
+   <div class="card"><h3>Try again</h3><p>${retry.length ? 'Exercises you attempted but did not solve yet.' : 'Nothing here yet. Exercises you attempt and miss show up here.'}</p>
+   <div class="list">${retry.slice(0, 12).map(a => `<button data-go="lesson-${a.L.id}-${a.i + 1}" class="c-${trackOf(a.L.track).color}"><span class="d"></span><span>${esc(a.L.title)}</span><small>#${a.i + 1}</small></button>`).join('')}</div></div></div>`;
+  $('#rnd').onclick = () => { const a = unsolved[Math.floor(Math.random() * unsolved.length)]; go('lesson-' + a.L.id + '-' + (a.i + 1)); };
+  $('#iv').onclick = () => {
+    const pool = ALL.filter(a => a.L.track === 'ana' || a.L.track === 'pro' && (!a.e.kind || a.e.kind === 'result'));
+    const picks = []; while (picks.length < 3) { const a = pool[Math.floor(Math.random() * pool.length)]; if (!picks.includes(a)) picks.push(a); }
+    interview = { picks, k: 0, end: Date.now() + 20 * 60000, done: [] }; go('interview');
+  };
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+}
+let ivTimer = null;
+function viewInterview() {
+  if (!interview) return go('practice');
+  document.body.classList.add('focus');
+  const iv = interview, a = iv.picks[iv.k];
+  app.innerHTML = `<div class="view lesson c-red"><div class="lbar"><button class="iconbtn" id="back" aria-label="Leave interview">${ICON.close}</button><div class="segs">${iv.picks.map((p, k) => `<i class="${iv.done[k] ? 'on' : k === iv.k ? 'cur' : ''}"></i>`).join('')}</div><span class="timer" id="clock"></span></div>
+  <p class="kicker">Problem ${iv.k + 1} of 3 · ${esc(a.L.title)}</p><div id="exh"></div>
+  <div class="actions" style="margin-top:18px"><button class="cta ghost" id="skip">${iv.k < 2 ? 'Skip' : 'Finish'}</button><button class="cta" id="nextP" hidden>${iv.k < 2 ? 'Next problem' : 'See results'}</button></div></div>`;
+  const nextP = $('#nextP');
+  exerciseUI($('#exh'), a, { onSolved: () => { iv.done[iv.k] = true; nextP.hidden = false; } });
+  const adv = () => { if (iv.k < 2) { iv.k++; viewInterview(); } else finish(); };
+  $('#skip').onclick = adv; nextP.onclick = adv;
+  $('#back').onclick = () => { clearInterval(ivTimer); interview = null; go('practice'); };
+  const clock = $('#clock');
+  const tick = () => { const left = Math.max(0, iv.end - Date.now()); clock.textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0'); if (!left) finish(); };
+  clearInterval(ivTimer); tick(); ivTimer = setInterval(tick, 1000);
+  function finish() {
+    clearInterval(ivTimer);
+    const n = iv.done.filter(Boolean).length, used = Math.round((20 * 60000 - Math.max(0, iv.end - Date.now())) / 60000);
+    app.innerHTML = `<div class="view page" style="text-align:center;padding-top:40px"><h1>${n} of 3 solved</h1><p class="lead">Time used: about ${used} min. ${n === 3 ? 'Interview ready.' : n === 2 ? 'Close. Review the one you missed.' : 'Keep drilling the Analytics line.'}</p>
+    <div class="list" style="text-align:left">${iv.picks.map((p, k) => `<button data-go="lesson-${p.L.id}-${p.i + 1}" class="c-${iv.done[k] ? 'green' : 'red'}"><span class="d"></span><span>${esc(p.L.title)}</span><small>${iv.done[k] ? 'solved' : 'open'}</small></button>`).join('')}</div>
+    <div class="actions"><button class="cta" id="again">New interview</button></div><div class="actions"><button class="cta ghost" id="pr">Back to practice</button></div></div>`;
+    interview = null;
+    app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+    $('#again').onclick = () => { go('practice'); setTimeout(() => $('#iv') && $('#iv').click(), 0); };
+    $('#pr').onclick = () => go('practice');
+  }
+  window.scrollTo(0, 0);
+}
+
+function viewPlay() {
+  document.body.classList.remove('focus'); setTab('playground');
+  app.innerHTML = `<div class="view page"><h1>Playground</h1><p class="lead">Free SQL on the full sample database. Changes reset on every run.</p>
+  <div class="label"><span>SQL</span><button class="tbbtn" id="tbBtn">${ICON.table}<span>Tables</span></button></div><div id="edh"></div>
+  <div class="actions"><button class="cta" id="runP" data-needs-engine ${ready ? '' : 'disabled'}>Run</button></div><div class="res" id="out"></div></div>`;
+  const ed = editor($('#edh'), S.play || `-- Any SQL works here. Try a window function:\nSELECT name, dept_id, salary,\n  RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r\nFROM employees;`, (v) => { S.play = v; save(); }, () => runFree(ed.get(), $('#out')));
+  $('#runP').onclick = () => runFree(ed.get(), $('#out'));
+  $('#tbBtn').onclick = openSchema;
+}
+
+function viewStats() {
+  document.body.classList.remove('focus'); setTab('progress');
+  const solved = Object.keys(S.solved).length;
+  app.innerHTML = `<div class="view page"><h1>Progress</h1><p class="lead">Saved on this device only.</p>
+  <div class="big"><div><b>${S.xp}</b><span>XP</span></div><div><b>${streak()}</b><span>day streak</span></div><div><b>${solved}</b><span>of ${ALL.length} solved</span></div></div>
+  <div class="card"><h3>By line</h3>${TRACKS.map(T => { const xs = ALL.filter(a => a.L.track === T.id), d = xs.filter(a => S.solved[a.id]).length; return `<div class="bar c-${T.color}"><span>${esc(T.name)}</span><span class="tr"><i style="width:${d / xs.length * 100}%"></i></span><span>${d}/${xs.length}</span></div>`; }).join('')}</div>
+  <div class="card"><h3>Daily goal</h3><p>Best streak: ${Math.max(S.best || 0, streak())} days.</p><div class="seg" id="goal">${[20, 30, 60, 100].map(g => `<button aria-pressed="${S.goal === g}" data-g="${g}">${g} XP</button>`).join('')}</div></div>
+  <div class="card"><h3>Last 14 days</h3><div style="display:flex;gap:4px;align-items:flex-end;height:80px">${Array.from({ length: 14 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - 13 + k); const v = S.days[dayKey(d)] || 0; return `<div style="flex:1;height:${Math.min(100, v / Math.max(S.goal, 1) * 100)}%;min-height:4px;background:${v >= S.goal ? 'var(--green)' : v ? 'var(--blue)' : 'var(--line)'};border-radius:4px" title="${dayKey(d)}: ${v} XP"></div>`; }).join('')}</div></div>
+  <div class="card"><h3>Reset</h3><p>Clears XP, streak, drafts and solved exercises on this device.</p><button class="cta ghost" id="rs">Reset progress</button><div class="confirm" id="cf"><button class="cta danger" id="rsYes">Yes, reset</button><button class="cta ghost" id="rsNo">Keep it</button></div></div></div>`;
+  $('#goal').onclick = (e) => { const b = e.target.closest('[data-g]'); if (!b) return; S.goal = +b.dataset.g; save(); viewStats(); };
+  $('#rs').onclick = () => $('#cf').classList.add('show');
+  $('#rsNo').onclick = () => $('#cf').classList.remove('show');
+  $('#rsYes').onclick = () => { S = { xp: 0, solved: {}, revealed: {}, drafts: {}, days: {}, goal: S.goal, tried: {}, best: 0, play: '' }; save(); viewStats(); };
+}
+
+// ---------- routing ----------
+function go(h) { if (location.hash.slice(1) === h) route(); else location.hash = h; }
+function route() {
+  const h = location.hash.slice(1) || 'learn';
+  if (h !== 'interview') clearInterval(ivTimer);
+  const m = h.match(/^lesson-([a-z]+)(?:-(\d+))?$/);
+  if (m) return viewLesson(m[1], m[2] ? +m[2] : 0);
+  if (h === 'practice') return viewPractice();
+  if (h === 'interview') return viewInterview();
+  if (h === 'playground') return viewPlay();
+  if (h === 'progress') return viewStats();
+  viewLearn(); window.scrollTo(0, 0);
+}
+$('#tabs .in').innerHTML = [['learn', 'Learn', ICON.learn], ['practice', 'Practice', ICON.practice], ['playground', 'Playground', ICON.play], ['progress', 'Progress', ICON.stats]].map(([k, l, ic]) => `<button data-tab="${k}">${ic}<span>${l}</span></button>`).join('');
+$('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); };
+window.addEventListener('hashchange', route);
+route();
+window.__boot = bootEngine;
+}
+</script>
+<script>window.SQLJS_OPTS={locateFile:function(f){return f}};if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<script src="sql-wasm.js" onload="window.__boot&&window.__boot()" onerror="document.getElementById('loading').textContent='Could not load the SQL engine. Reload the page.'"></script>
+</body>
+</html>
